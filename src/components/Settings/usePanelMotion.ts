@@ -55,10 +55,10 @@ export const usePanelMotion = (open: boolean) => {
         .timeline({ onUpdate: draw, onComplete: finish })
         .to(curtains.current, {
           value: open ? 1 : 0,
-          duration: calm ? 0 : 1,
+          duration: calm ? 0 : 0.8,
           delay: open || calm ? 0 : 0.2,
           ease: 'power3.inOut',
-          stagger: { each: calm ? 0 : 0.13, from: open ? 'start' : 'end' },
+          stagger: { each: calm ? 0 : 0.09, from: open ? 'start' : 'end' },
         });
 
       if (open) showItems(holder, calm);
