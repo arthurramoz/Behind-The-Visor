@@ -1,13 +1,14 @@
 <div align="center">
   <img src="public/brand/icon.svg" alt="Behind the Visor logo" width="72" />
 
-  # Behind the Visor
+# Behind the Visor
 
-  An interactive hero that reveals a racing helmet as you move the cursor or your finger.
+An interactive hero that reveals a racing helmet as you move the cursor or your finger.
 
-  **[See it live](https://behind-the-visor.vercel.app)**
+**[See it live](https://behind-the-visor.vercel.app)**
 
-  [![CI](https://github.com/arthurramoz/Behind-The-Visor/actions/workflows/ci.yml/badge.svg)](https://github.com/arthurramoz/Behind-The-Visor/actions/workflows/ci.yml)
+[![CI](https://github.com/arthurramoz/Behind-The-Visor/actions/workflows/ci.yml/badge.svg)](https://github.com/arthurramoz/Behind-The-Visor/actions/workflows/ci.yml)
+
 </div>
 
 ![A pilot whose helmet appears under a moving orange shape, followed by the settings screen sliding down](docs/images/demo.webp)
@@ -22,14 +23,16 @@ I built it to practice WebGL, motion and image performance in a real, published 
 
 - **Fluid reveal** with an organic edge and a trail, for mouse and touch
 - **Parallax** that tilts the pilot as the pointer moves, with the helmet locked to the face
+- **A shape that never sits still**: it shrinks away when the pointer rests, then drifts across the screen until the pointer moves again
+- **The real Interlagos circuit behind the pilot**: its asphalt outline is drawn in a loop, braking into the corners and speeding up on the straights while the trail fades
 - **Title that changes color** only where the shape passes over it
 - **Settings screen** that pours down in three liquid layers and previews each choice
 - **Rounded buttons** that the same fluid shape fills on hover and on selection
 - **Three palettes**, three reveal sizes and three trail lengths, saved in the browser
 - **Responsive layout** for phones, tablets and wide screens
 
-| Settings | Sunset palette | Runway palette |
-| --- | --- | --- |
+| Settings                                     | Sunset palette                            | Runway palette                            |
+| -------------------------------------------- | ----------------------------------------- | ----------------------------------------- |
 | ![Settings screen](docs/images/settings.png) | ![Sunset palette](docs/images/sunset.png) | ![Runway palette](docs/images/runway.png) |
 
 <div align="center">
@@ -79,13 +82,13 @@ yarn dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
-| Command | What it does |
-| --- | --- |
-| `yarn dev` | Starts the development server |
-| `yarn build` | Creates the production build |
-| `yarn test` | Runs the automated tests |
-| `yarn typecheck` | Checks the types |
-| `yarn lint` | Checks the code style |
+| Command          | What it does                  |
+| ---------------- | ----------------------------- |
+| `yarn dev`       | Starts the development server |
+| `yarn build`     | Creates the production build  |
+| `yarn test`      | Runs the automated tests      |
+| `yarn typecheck` | Checks the types              |
+| `yarn lint`      | Checks the code style         |
 
 ## Project structure
 
@@ -109,6 +112,7 @@ To adjust the effect, change the values in [`src/components/RevealHero/config.ts
 
 - The pilot is fictional. The photos were generated and enlarged with AI, then retouched and aligned for the effect.
 - The interaction was inspired by the [Lando Norris website](https://landonorris.com). The code, images and brand here are original.
+- The Interlagos outline in `src/data/interlagos.json` is derived from [OpenStreetMap](https://www.openstreetmap.org/copyright) data, © OpenStreetMap contributors, and is available under the [ODbL](https://opendatacommons.org/licenses/odbl/1-0/).
 
 ## License
 
