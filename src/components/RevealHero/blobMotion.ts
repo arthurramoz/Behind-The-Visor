@@ -122,6 +122,7 @@ export const createBlobMotion = ({
   return {
     head,
     trail,
+    isFollowing: () => following,
     follow: ({ x, y }: { x: number; y: number }) => {
       const calm = prefersCalm();
       stopWandering();

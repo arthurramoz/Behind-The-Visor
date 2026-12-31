@@ -43,12 +43,11 @@ export const useWanderingBlob = (
       const wander = (_time: number, deltaMs: number) => {
         if (blob.closest('[inert]')) return;
         const ease = trailEase(SHAPE_SPEED, deltaMs);
-        const { radius, trailSeconds } = shape.current;
+        const { radius, trailLength } = shape.current;
         seconds.current += deltaMs / 1000;
         shape.current = {
           radius: radius + (target.radius - radius) * ease,
-          trailSeconds:
-            trailSeconds + (target.trailSeconds - trailSeconds) * ease,
+          trailLength: trailLength + (target.trailLength - trailLength) * ease,
         };
         draw();
       };
@@ -56,7 +55,7 @@ export const useWanderingBlob = (
       gsap.ticker.add(wander);
       return () => gsap.ticker.remove(wander);
     },
-    { dependencies: [size, trail] },
+    { dependencies: [size, trail], revertOnUpdate: true },
   );
 
   return blobRef;
