@@ -4,11 +4,14 @@ import { useEffect, useRef } from 'react';
 import { useTheme } from 'styled-components';
 import type { Settings } from '@/types/settings';
 import { prefersCalm } from '@/utils/prefersCalm';
+import { createBlobMotion } from './blobMotion';
 import { revealConfig } from './config';
 import { createRevealRenderer } from './createRevealRenderer';
 import { drawWords } from './drawWords';
+import { invertMatrix, parallaxConfig, tiltMatrix } from './parallax';
 import { photoSizes, photoSrcSet } from './photoSources';
-import { advanceTrail, gatherTrail, toPhotoPoint, trailEase } from './trail';
+import { advanceTrail, toPhotoPoint, trailEase } from './trail';
+import { useParallax } from './useParallax';
 
 gsap.registerPlugin(useGSAP);
 
@@ -24,9 +27,8 @@ const loadImage = async (src: string) => {
 };
 
 export const useRevealEffect = (revealSrc: string, settings: Settings) => {
-  const stageRef = useRef<HTMLElement>(null);
-  const photoRef = useRef<HTMLImageElement>(null);
-  const wordsRef = useRef<HTMLHeadingElement>(null);
+  const { stageRef, frameRef, photoRef, wordsRef, trackRef, gaze } =
+    useParallax();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const { palettes } = useTheme();
 
@@ -39,41 +41,54 @@ export const useRevealEffect = (revealSrc: string, settings: Settings) => {
     () => {
       const stage = stageRef.current;
       const canvas = canvasRef.current;
-      const photo = photoRef.current;
+      const frame = frameRef.current;
       const words = wordsRef.current;
-      if (!stage || !canvas || !photo || !words) return;
+      if (!stage || !canvas || !frame || !words) return;
 
       let cancelled = false;
       let stop: (() => void) | undefined;
 
       const start = (image: HTMLImageElement) => {
-        const { trailPoints, trailSpeed, tailScale, followDuration } =
-          revealConfig;
-        const chosenRadius = () => revealConfig.radius[chosen.current.size];
+        const { trailPoints, trailSpeed, tailScale } = revealConfig;
+        const { wordsSlide } = parallaxConfig;
         const renderer = createRevealRenderer(canvas, image, trailPoints);
         if (!renderer) return;
 
         const aspect = image.naturalWidth / image.naturalHeight;
-        const head = { x: aspect * 0.28, y: 0.3, radius: 0 };
-        const trail = new Float32Array(trailPoints * 3);
+        const blob = createBlobMotion({
+          aspect,
+          getRadius: () => revealConfig.radius[chosen.current.size],
+          getTrailSpeed: () => trailSpeed[chosen.current.trail],
+          isCovered: () => Boolean(stage.closest('[inert]')),
+          getEdges: () => {
+            const screen = canvas.getBoundingClientRect();
+            const box = frame.getBoundingClientRect();
+            return {
+              left: toPhotoPoint(screen.left, screen.top, box).x,
+              right: toPhotoPoint(screen.right, screen.top, box).x,
+            };
+          },
+        });
+        const { head, trail } = blob;
         let needsDraw = true;
-
-        gatherTrail(trail, head);
 
         const resize = () => {
           const screen = canvas.getBoundingClientRect();
-          const photoBox = photo.getBoundingClientRect();
+          const photoBox = frame.getBoundingClientRect();
           const scale = Math.min(
             window.devicePixelRatio,
             MAX_PIXEL_RATIO,
             MAX_CANVAS_WIDTH / screen.width,
           );
+          const { translate } = words.style;
+          words.style.translate = 'none';
           renderer.setView(drawWords(words, screen, scale), {
             left: (photoBox.left - screen.left) * scale,
             top: (photoBox.top - screen.top) * scale,
             width: photoBox.width * scale,
             height: photoBox.height * scale,
           });
+          words.style.translate = translate;
           needsDraw = true;
         };
         const observer = new ResizeObserver(resize);
@@ -92,73 +107,22 @@ export const useRevealEffect = (revealSrc: string, settings: Settings) => {
           renderer.draw({
             trail,
             time: prefersCalm() ? 0 : time,
-            wobble: revealConfig.wobble,
+            wobble: head.wobble,
             palette: palettes[palette],
+            tilt: invertMatrix(tiltMatrix(gaze.current)),
+            wordsShift: {
+              x: gaze.current.x * wordsSlide.x,
+              y: gaze.current.y * wordsSlide.y,
+            },
           });
           needsDraw = head.radius >= 0.001;
         };
         gsap.ticker.add(render);
 
-        const intro = gsap.timeline({ paused: prefersCalm(), delay: 0.6 });
-        intro
-          .to(head, {
-            radius: chosenRadius(),
-            duration: 0.7,
-            ease: 'power2.out',
-          })
-          .to(
-            head,
-            { x: aspect * 0.56, y: 0.26, duration: 1.8, ease: 'sine.inOut' },
-            0,
-          )
-          .to(head, {
-            x: aspect * 0.5,
-            y: 0.4,
-            duration: 1.2,
-            ease: 'sine.inOut',
-          })
-          .to(head, { radius: 0, duration: 0.8, ease: 'power2.in' }, '>0.4');
-
-        let visible = false;
-        const follow = (clientX: number, clientY: number) => {
-          intro.kill();
-          const { x, y } = toPhotoPoint(
-            clientX,
-            clientY,
-            photo.getBoundingClientRect(),
+        const follow = (clientX: number, clientY: number) =>
+          blob.follow(
+            toPhotoPoint(clientX, clientY, frame.getBoundingClientRect()),
           );
-          if (!visible) {
-            visible = true;
-            if (head.radius < 0.01) {
-              gsap.killTweensOf(head);
-              head.x = x;
-              head.y = y;
-              gatherTrail(trail, head);
-            }
-            gsap.to(head, {
-              radius: chosenRadius(),
-              duration: prefersCalm() ? 0 : 0.5,
-              ease: 'power2.out',
-            });
-          }
-          gsap.to(head, {
-            x,
-            y,
-            duration: prefersCalm() ? 0 : followDuration,
-            ease: 'power3.out',
-            overwrite: 'auto',
-          });
-        };
-        const hide = () => {
-          if (!visible) return;
-          visible = false;
-          gsap.to(head, {
-            radius: 0,
-            duration: prefersCalm() ? 0 : 0.6,
-            ease: 'power2.inOut',
-            overwrite: 'auto',
-          });
-        };
 
         const onMouse = (event: PointerEvent) => {
           if (event.pointerType !== 'touch') {
@@ -166,7 +130,7 @@ export const useRevealEffect = (revealSrc: string, settings: Settings) => {
           }
         };
         const onLeave = (event: PointerEvent) => {
-          if (event.pointerType !== 'touch') hide();
+          if (event.pointerType !== 'touch') blob.release();
         };
         const onTouch = (event: TouchEvent) => {
           follow(event.touches[0].clientX, event.touches[0].clientY);
@@ -177,15 +141,14 @@ export const useRevealEffect = (revealSrc: string, settings: Settings) => {
         stage.addEventListener('pointerleave', onLeave, passive);
         stage.addEventListener('touchstart', onTouch, passive);
         stage.addEventListener('touchmove', onTouch, passive);
-        stage.addEventListener('touchend', hide, passive);
-        stage.addEventListener('touchcancel', hide, passive);
+        stage.addEventListener('touchend', blob.release, passive);
+        stage.addEventListener('touchcancel', blob.release, passive);
 
         stop = () => {
           events.abort();
           observer.disconnect();
           gsap.ticker.remove(render);
-          intro.kill();
-          gsap.killTweensOf(head);
+          blob.destroy();
           renderer.destroy();
         };
       };
@@ -206,5 +169,5 @@ export const useRevealEffect = (revealSrc: string, settings: Settings) => {
     { dependencies: [revealSrc] },
   );
 
-  return { stageRef, photoRef, wordsRef, canvasRef };
+  return { stageRef, frameRef, photoRef, wordsRef, trackRef, canvasRef };
 };

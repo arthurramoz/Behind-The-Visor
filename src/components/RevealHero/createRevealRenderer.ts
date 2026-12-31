@@ -1,3 +1,4 @@
+import { Matrix3, parallaxConfig } from './parallax';
 import { buildFragmentShader, NOISE_SIZE, vertexShader } from './shaders';
 import { PhotoBox, trailBounds } from './trail';
 
@@ -6,6 +7,8 @@ export interface RevealFrame {
   time: number;
   wobble: number;
   palette: RevealPalette;
+  tilt: Matrix3;
+  wordsShift: { x: number; y: number };
 }
 
 export interface RevealPalette {
@@ -113,7 +116,11 @@ export const createRevealRenderer = (
   const trail = uniform('u_trail');
   const time = uniform('u_time');
   const wobble = uniform('u_wobble');
-  gl.uniform1f(uniform('u_aspect'), image.naturalWidth / image.naturalHeight);
+  const tilt = uniform('u_tilt');
+  const wordsShift = uniform('u_wordsShift');
+  const aspect = image.naturalWidth / image.naturalHeight;
+  gl.uniform1f(uniform('u_aspect'), aspect);
+  gl.uniform2f(uniform('u_pivot'), aspect / 2, parallaxConfig.pivotY);
 
   gl.uniform1i(uniform('u_image'), 0);
   gl.uniform1i(uniform('u_words'), 1);
@@ -154,6 +161,13 @@ export const createRevealRenderer = (
       gl.uniform3fv(trail, frame.trail);
       gl.uniform3fv(background, toRgb(frame.palette.signal));
       gl.uniform3fv(ink, toRgb(frame.palette.ink));
+      const [a, b, c, d, e, f, g, h, i] = frame.tilt;
+      gl.uniformMatrix3fv(tilt, false, [a, d, g, b, e, h, c, f, i]);
+      gl.uniform2f(
+        wordsShift,
+        (frame.wordsShift.x * scale) / canvas.width,
+        (frame.wordsShift.y * scale) / canvas.height,
+      );
       gl.uniform1f(time, frame.time);
       gl.uniform1f(wobble, frame.wobble);
       gl.drawArrays(gl.TRIANGLES, 0, 3);

@@ -15,6 +15,9 @@ uniform sampler2D u_image;
 uniform sampler2D u_words;
 uniform sampler2D u_noise;
 uniform vec4 u_photo;
+uniform mat3 u_tilt;
+uniform vec2 u_pivot;
+uniform vec2 u_wordsShift;
 uniform vec3 u_background;
 uniform vec3 u_ink;
 uniform float u_aspect;
@@ -43,8 +46,8 @@ float smoothUnion(float a, float b, float k) {
 }
 
 void main() {
-  vec2 photoUv = (v_uv - u_photo.xy) / u_photo.zw;
-  vec2 p = vec2(photoUv.x * u_aspect, photoUv.y);
+  vec2 frameUv = (v_uv - u_photo.xy) / u_photo.zw;
+  vec2 p = vec2(frameUv.x * u_aspect, frameUv.y);
   float distanceToBlob = 10.0;
   for (int i = 0; i < ${points}; i++) {
     vec3 point = u_trail[i];
@@ -56,8 +59,11 @@ void main() {
   distanceToBlob += wave * u_wobble * smoothstep(0.0, 0.12, u_trail[0].z);
   float mask = 1.0 - smoothstep(-0.003, 0.003, distanceToBlob);
 
+  vec3 tilted = u_tilt * vec3(p - u_pivot, 1.0);
+  vec2 onPhoto = tilted.xy / tilted.z + u_pivot;
+  vec2 photoUv = vec2(onPhoto.x / u_aspect, onPhoto.y);
   vec2 inside = step(vec2(0.0), photoUv) * step(photoUv, vec2(1.0));
   vec4 figure = texture2D(u_image, photoUv) * inside.x * inside.y;
-  vec3 scene = mix(u_background, u_ink, texture2D(u_words, v_uv).a);
+  vec3 scene = mix(u_background, u_ink, texture2D(u_words, v_uv - u_wordsShift).a);
   gl_FragColor = vec4(figure.rgb + scene * (1.0 - figure.a), 1.0) * mask;
 }`;
