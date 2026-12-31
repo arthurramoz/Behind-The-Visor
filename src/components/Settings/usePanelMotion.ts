@@ -16,6 +16,7 @@ const shownItem = 'inset(-10% -10% -10% -10%)';
 export const usePanelMotion = (open: boolean, calm: boolean) => {
   const pageRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
   const progress = useRef({ value: 0 });
 
   useGSAP(
@@ -40,7 +41,10 @@ export const usePanelMotion = (open: boolean, calm: boolean) => {
         // Aberta, sem recorte: a tela acompanha qualquer mudança de tamanho da janela.
         panel.style.clipPath = 'none';
         gsap.set(page, { clearProps: 'transform' });
-        if (!open) gsap.set(panel, { visibility: 'hidden' });
+        if (open) return;
+        gsap.set(panel, { visibility: 'hidden' });
+        // Já escondida: na próxima vez, abre do começo.
+        if (scrollRef.current) scrollRef.current.scrollTop = 0;
       };
 
       gsap.set(panel, { visibility: 'visible' });
@@ -80,5 +84,5 @@ export const usePanelMotion = (open: boolean, calm: boolean) => {
     { dependencies: [open] },
   );
 
-  return { pageRef, panelRef };
+  return { pageRef, panelRef, scrollRef };
 };
