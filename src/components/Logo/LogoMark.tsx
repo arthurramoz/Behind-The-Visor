@@ -1,7 +1,6 @@
 import { useId } from 'react';
 import { useTheme } from 'styled-components';
 
-/** Capacete com a viseira meio aberta. O mesmo desenho do favicon, em public/brand/icon.svg. */
 const LogoMark = ({ light }: { light?: boolean }) => {
   const { colors } = useTheme();
   const visorId = useId();

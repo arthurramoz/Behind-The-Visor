@@ -6,10 +6,8 @@ void main() {
   gl_Position = vec4(a_position, 0.0, 1.0);
 }`;
 
-/** Lado da tabela de números sorteados que ondula a borda. Precisa ser potência de 2. */
 export const NOISE_SIZE = 64;
 
-/** Une os círculos do rastro em uma mancha só. Dentro dela: cor de fundo, nome e a segunda foto. */
 export const buildFragmentShader = (points: number) => `
 precision highp float;
 varying vec2 v_uv;

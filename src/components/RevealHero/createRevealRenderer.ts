@@ -2,7 +2,6 @@ import { buildFragmentShader, NOISE_SIZE, vertexShader } from './shaders';
 import { PhotoBox, trailBounds } from './trail';
 
 export interface RevealFrame {
-  /** x, y e raio de cada ponto, em sequência. */
   trail: Float32Array;
   time: number;
   wobble: number;
@@ -10,14 +9,11 @@ export interface RevealFrame {
 }
 
 export interface RevealPalette {
-  /** Cor atrás da segunda foto, em hexadecimal. */
   signal: string;
-  /** Cor do nome dentro da mancha, em hexadecimal. */
   ink: string;
 }
 
 export interface RevealRenderer {
-  /** O canvas cobre a tela; a foto ocupa só uma parte. Medidas em pixels do canvas. */
   setView: (words: HTMLCanvasElement, photo: PhotoBox) => void;
   draw: (frame: RevealFrame) => void;
   destroy: () => void;
@@ -55,10 +51,6 @@ const uploadTexture = (
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
 };
 
-/**
- * Números sorteados aqui e só lidos na placa de vídeo. Calculados lá, cada celular
- * arredonda de um jeito e a borda da mancha quebra em quadrados.
- */
 const createNoiseTexture = (gl: WebGLRenderingContext, unit: number) => {
   const texture = createTexture(gl, unit);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
@@ -79,7 +71,6 @@ const createNoiseTexture = (gl: WebGLRenderingContext, unit: number) => {
   return texture;
 };
 
-/** Devolve null quando o navegador não tem WebGL: a tela fica só com a primeira foto. */
 export const createRevealRenderer = (
   canvas: HTMLCanvasElement,
   image: HTMLImageElement,

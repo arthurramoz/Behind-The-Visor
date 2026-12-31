@@ -6,12 +6,9 @@ import { PreviewFrame } from './styles';
 
 const PHOTO = { width: 160, height: 90 };
 const HEAD = { x: 88, y: 36 };
-/** Pontos bastantes para a borda do rastro desenhado ficar lisa. */
 const TRAIL_POINTS = 32;
-/** Comprimento do rastro desenhado, em relação à altura da foto. */
 const trailLength = { short: 0.1, medium: 0.26, long: 0.48 };
 
-/** Miniatura do efeito com as escolhas atuais. */
 const EffectPreview = ({ palette, size, trail }: Settings) => {
   const theme = useTheme();
   const maskId = useId();

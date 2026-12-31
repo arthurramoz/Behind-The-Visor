@@ -4,15 +4,12 @@ import { useRef } from 'react';
 
 gsap.registerPlugin(useGSAP);
 
-/** Quanto a borda de baixo curva no meio do caminho, em relação à altura da tela. */
 const CURVE = 0.09;
-/** Quanto o site desce junto com a tela nova. */
 const PAGE_SHIFT = 0.14;
 
 const hiddenItem = 'inset(0% 0% 100% 0%)';
 const shownItem = 'inset(-10% -10% -10% -10%)';
 
-/** A tela desce de cima com a borda curva; depois o conteúdo aparece, um item por vez. */
 export const usePanelMotion = (open: boolean, calm: boolean) => {
   const pageRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -38,12 +35,10 @@ export const usePanelMotion = (open: boolean, calm: boolean) => {
         gsap.set(page, { y: value * height * PAGE_SHIFT });
       };
       const finish = () => {
-        // Aberta, sem recorte: a tela acompanha qualquer mudança de tamanho da janela.
         panel.style.clipPath = 'none';
         gsap.set(page, { clearProps: 'transform' });
         if (open) return;
         gsap.set(panel, { visibility: 'hidden' });
-        // Já escondida: na próxima vez, abre do começo.
         if (scrollRef.current) scrollRef.current.scrollTop = 0;
       };
 

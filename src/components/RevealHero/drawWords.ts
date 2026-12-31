@@ -1,4 +1,3 @@
-/** Copia o nome da tela para um canvas, na mesma posição, para ele mudar de cor na mancha. */
 export const drawWords = (
   title: HTMLElement,
   screen: DOMRect,

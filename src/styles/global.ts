@@ -28,7 +28,6 @@ export const GlobalStyle = createGlobalStyle`
     }
   body {
     font-family: system-ui, sans-serif;
-    /* svh desconta a barra do navegador do celular; com vh sobra uma faixa que rola. */
     min-height: 100svh;
     text-rendering: optimizeLegibility;
     background: ${({ theme }) => theme.colors.white};

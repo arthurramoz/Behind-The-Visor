@@ -7,11 +7,8 @@ import { Photo, RevealCanvas, SingleScreen, Stage, Title } from './styles';
 import { useRevealEffect } from './useRevealEffect';
 
 interface RevealHeroProps {
-  /** Nome atrás do piloto: esquerda, meio (escondido pela cabeça) e direita. */
   title: [string, string, string];
-  /** Foto que aparece primeiro, sem a largura e a extensão: /images/rosto. */
   baseSrc: string;
-  /** Foto revelada pela mancha. Precisa ter o mesmo enquadramento da primeira. */
   revealSrc: string;
   alt: string;
 }

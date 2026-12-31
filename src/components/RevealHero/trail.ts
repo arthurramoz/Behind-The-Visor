@@ -11,7 +11,6 @@ export interface PhotoBox {
   height: number;
 }
 
-/** Posição do ponteiro na foto: y vai de 0 a 1 e x usa a mesma escala. */
 export const toPhotoPoint = (
   clientX: number,
   clientY: number,
@@ -21,11 +20,9 @@ export const toPhotoPoint = (
   y: (clientY - box.top) / box.height,
 });
 
-/** Quanto cada ponto se aproxima do anterior neste quadro, igual em telas de 60 ou 144 Hz. */
 export const trailEase = (speed: number, deltaMs: number) =>
   1 - Math.exp((-speed * deltaMs) / 1000);
 
-/** Junta todos os pontos na posição da mancha. O formato é x, y e raio, em sequência. */
 export const gatherTrail = (trail: Float32Array, head: TrailHead) => {
   for (let i = 0; i < trail.length; i += 3) {
     trail[i] = head.x;
@@ -33,7 +30,6 @@ export const gatherTrail = (trail: Float32Array, head: TrailHead) => {
   }
 };
 
-/** Retângulo em volta da mancha, para a placa de vídeo só desenhar ali. */
 export const trailBounds = (trail: Float32Array, margin: number) => {
   const bounds = {
     left: Infinity,
@@ -51,7 +47,6 @@ export const trailBounds = (trail: Float32Array, margin: number) => {
   return bounds;
 };
 
-/** Move o rastro: cada ponto segue o anterior e fica menor até a cauda. */
 export const advanceTrail = (
   trail: Float32Array,
   head: TrailHead,

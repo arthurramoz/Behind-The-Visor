@@ -18,7 +18,6 @@ const readSaved = (): Partial<Record<SettingName, unknown>> => {
   }
 };
 
-/** Sem escolha salva, as animações seguem a preferência do sistema da pessoa. */
 export const loadSettings = (): Settings => {
   const saved = readSaved();
   const prefersReduced = window.matchMedia?.(
@@ -39,7 +38,8 @@ export const loadSettings = (): Settings => {
 export const saveSettings = (settings: Settings) => {
   try {
     localStorage.setItem(localStorageKeys.settings, JSON.stringify(settings));
+    return true;
   } catch {
-    // Navegador sem espaço ou em modo restrito: a escolha vale só até fechar a página.
+    return false;
   }
 };

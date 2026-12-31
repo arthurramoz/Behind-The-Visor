@@ -20,7 +20,6 @@ export const Container = styled.div<{ $light?: boolean }>`
     height: 2.25rem;
   }
 
-  /* Tela em pé: o nome grande já aparece logo abaixo, então fica só o símbolo. */
   @media (max-aspect-ratio: 61/100) {
     span {
       display: none;

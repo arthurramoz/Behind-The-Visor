@@ -22,7 +22,6 @@ const loadImage = async (src: string) => {
   return image;
 };
 
-/** Liga o mouse e o toque ao canvas, que cobre a tela inteira por cima da foto. */
 export const useRevealEffect = (revealSrc: string, settings: Settings) => {
   const stageRef = useRef<HTMLElement>(null);
   const photoRef = useRef<HTMLImageElement>(null);
@@ -30,7 +29,6 @@ export const useRevealEffect = (revealSrc: string, settings: Settings) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const { palettes } = useTheme();
 
-  // O efeito lê as escolhas a cada quadro, sem recarregar a foto quando elas mudam.
   const chosen = useRef(settings);
   useEffect(() => {
     chosen.current = settings;
@@ -99,7 +97,6 @@ export const useRevealEffect = (revealSrc: string, settings: Settings) => {
         };
         gsap.ticker.add(render);
 
-        // Demonstração: a mancha atravessa o rosto uma vez, até a pessoa mexer o mouse.
         const intro = gsap.timeline({ paused: isCalm(), delay: 0.6 });
         intro
           .to(head, {
