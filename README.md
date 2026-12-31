@@ -11,7 +11,7 @@ An interactive hero that reveals a racing helmet as you move the cursor or your 
 
 </div>
 
-![A pilot whose helmet appears under a moving orange shape, followed by the settings screen sliding down](docs/images/demo.webp)
+![A pilot whose helmet appears under a moving orange shape, followed by the settings screen with three color scenes](docs/images/demo.webp)
 
 ## About
 
@@ -24,10 +24,10 @@ I built it to practice WebGL, motion and image performance in a real, published 
 - **Fluid reveal** with an organic edge and a trail, for mouse and touch
 - **Parallax** that tilts the pilot as the pointer moves, with the helmet locked to the face
 - **A shape that never sits still**: it shrinks away when the pointer rests, then drifts across the screen until the pointer moves again
-- **The real Interlagos circuit behind the pilot**: its asphalt outline is drawn in a loop, braking into the corners and speeding up on the straights while the trail fades
+- **The real Interlagos circuit behind the pilot**: its asphalt outline is drawn in a loop, braking into the corners and speeding up on the straights while the trail fades. Each palette gives it one color, and another inside the shape
 - **Title that changes color** only where the shape passes over it
-- **Settings screen** that pours down in three liquid layers and previews each choice
-- **Rounded buttons** that the same fluid shape fills on hover and on selection
+- **Settings as scenes**: the screen pours down in liquid layers and shows one panel per palette. The chosen one grows, pushes the others aside and previews every choice
+- **Rounded buttons** that the same fluid shape fills on hover
 - **Three palettes**, three reveal sizes and three trail lengths, saved in the browser
 - **Responsive layout** for phones, tablets and wide screens
 
@@ -47,7 +47,7 @@ On a real phone, the edge of the shape split into squares. The noise that bends 
 
 ### The address bar moved the page
 
-Phone browsers can hide the address bar while a full-screen area scrolls, which left the home screen out of place after closing the settings. Now only the options scroll, below a fixed header, and page heights use `svh` units.
+Phone browsers can hide the address bar while a full-screen area scrolls, which left the home screen out of place after closing the settings. Now the settings scroll inside their own area, and page heights use `svh` units.
 
 ### Sharp photos without a heavy page
 
@@ -97,9 +97,11 @@ src/
 ├── app/           Page, metadata and layout
 ├── components/
 │   ├── Logo/        Brand
+│   ├── RaceTrack/   Interlagos outline, lap timing and drawing
 │   ├── RevealHero/  WebGL renderer, shaders, trail and pointer events
-│   ├── Settings/    Settings screen, live preview and its motion
+│   ├── Settings/    Color scenes, live preview and motion
 │   └── FluidButton/ Rounded button with the fluid fill
+├── data/          Track outline
 ├── hooks/         Settings state
 ├── services/      Saves and validates the settings
 ├── styles/        Theme and global styles
