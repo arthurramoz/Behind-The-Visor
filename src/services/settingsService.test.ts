@@ -21,9 +21,18 @@ describe('settingsService', () => {
   it('ignora só a opção que não existe mais', () => {
     localStorage.setItem(
       localStorageKeys.settings,
-      JSON.stringify({ palette: 'antiga', trail: 'long', motion: 'reduced' }),
+      JSON.stringify({ palette: 'antiga', trail: 'short', motion: 'reduced' }),
     );
 
-    expect(loadSettings()).toEqual({ ...defaultSettings, trail: 'long' });
+    expect(loadSettings()).toEqual({ ...defaultSettings, trail: 'short' });
+  });
+
+  it('volta ao rastro médio para quem tinha escolhido o longo', () => {
+    localStorage.setItem(
+      localStorageKeys.settings,
+      JSON.stringify({ ...defaultSettings, size: 'large', trail: 'long' }),
+    );
+
+    expect(loadSettings()).toEqual({ ...defaultSettings, size: 'large' });
   });
 });

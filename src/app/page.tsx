@@ -10,7 +10,7 @@ const IndexPage = () => (
         title={['Behind', 'the', 'Visor']}
         baseSrc="/images/rosto"
         revealSrc="/images/capacete"
-        alt="Piloto de uniforme, de frente. Ao passar o mouse ou o dedo, aparece o capacete."
+        alt="Piloto de macacão de corrida, de frente. Ao passar o mouse ou o dedo, aparece o capacete."
       />
     </main>
   </SettingsScreen>

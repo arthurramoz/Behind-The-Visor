@@ -3,7 +3,7 @@ import type { theme } from '@/styles/theme';
 export interface Settings {
   palette: keyof typeof theme.palettes;
   size: 'small' | 'medium' | 'large';
-  trail: 'short' | 'medium' | 'long';
+  trail: 'short' | 'medium';
 }
 
 export type SettingName = keyof Settings;

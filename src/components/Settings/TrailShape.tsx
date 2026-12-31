@@ -1,7 +1,7 @@
 import type { Settings } from '@/types/settings';
 import { Comet } from './dockStyles';
 
-const tailLength = { short: 24, medium: 40, long: 62 };
+const tailLength = { short: 24, medium: 40 };
 const HEAD_X = 70;
 
 const TrailShape = ({ trail }: { trail: Settings['trail'] }) => {
