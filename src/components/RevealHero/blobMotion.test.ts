@@ -40,21 +40,21 @@ afterEach(() => blob.destroy());
 describe('movimento da bola', () => {
   it('diminui aos poucos até sumir com o mouse parado', () => {
     blob.follow(center);
-    wait(0.5);
+    wait(blobConfig.restDelay);
     expect(blob.head.radius).toBeCloseTo(RADIUS);
 
-    wait(1.8);
+    wait(blobConfig.fadeDuration / 2);
     const halfway = blob.head.radius;
     expect(halfway).toBeGreaterThan(0);
     expect(halfway).toBeLessThan(RADIUS);
 
-    wait(1);
+    wait(blobConfig.fadeDuration / 2 + 0.1);
     expect(blob.head.radius).toBe(0);
   });
 
   it('volta ao tamanho normal se o mouse se mexer antes de sumir', () => {
     blob.follow(center);
-    wait(2.4);
+    wait(blobConfig.restDelay + blobConfig.fadeDuration * 0.8);
     blob.follow({ x: 0.5, y: 0.3 });
     wait(0.5);
 

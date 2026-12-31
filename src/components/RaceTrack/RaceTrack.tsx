@@ -1,11 +1,11 @@
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
-import { forwardRef, useEffect, useRef } from 'react';
+import { forwardRef, MutableRefObject, useEffect, useRef } from 'react';
 import interlagos from '@/data/interlagos.json';
 import { prefersCalm } from '@/utils/prefersCalm';
-import { raceConfig } from './config';
 import { drawRace } from './drawRace';
 import { buildLapTimes } from './lapTimes';
+import { RaceMoment, raceMoment } from './raceMoment';
 import { Track, TrackCanvas } from './styles';
 import { buildSegments, Segment, trackLineWidth } from './trackView';
 
@@ -13,8 +13,13 @@ gsap.registerPlugin(useGSAP);
 
 const MAX_PIXEL_RATIO = 2;
 
-const RaceTrack = forwardRef<HTMLDivElement, { color: string }>(
-  ({ color }, ref) => {
+interface RaceTrackProps {
+  color: string;
+  momentRef?: MutableRefObject<RaceMoment>;
+}
+
+const RaceTrack = forwardRef<HTMLDivElement, RaceTrackProps>(
+  ({ color, momentRef }, ref) => {
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const chosenColor = useRef(color);
 
@@ -30,7 +35,7 @@ const RaceTrack = forwardRef<HTMLDivElement, { color: string }>(
       const times = buildLapTimes(interlagos.line, interlagos.lapLength);
       let segments: Segment[] = [];
       let lineWidth = 0;
-      let laps = 0;
+      let seconds = 0;
 
       const observer = new ResizeObserver(() => {
         const { offsetWidth: width, offsetHeight: height } = canvas;
@@ -45,13 +50,14 @@ const RaceTrack = forwardRef<HTMLDivElement, { color: string }>(
 
       const race = (_time: number, deltaMs: number) => {
         if (canvas.closest('[inert]')) return;
-        laps += deltaMs / 1000 / raceConfig.lapSeconds;
+        seconds += deltaMs / 1000;
+        const moment = raceMoment(times, seconds);
+        if (momentRef) momentRef.current = moment;
         context.clearRect(0, 0, canvas.offsetWidth, canvas.offsetHeight);
         drawRace(context, {
+          ...moment,
           segments,
           lineWidth,
-          times,
-          laps,
           color: chosenColor.current,
         });
       };

@@ -2,13 +2,15 @@ import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
 import { useEffect, useRef } from 'react';
 import { useTheme } from 'styled-components';
+import { drawTrackMap } from '@/components/RaceTrack/drawTrackMap';
+import type { RaceMoment } from '@/components/RaceTrack/raceMoment';
 import type { Settings } from '@/types/settings';
 import { prefersCalm } from '@/utils/prefersCalm';
 import { createBlobMotion } from './blobMotion';
 import { revealConfig } from './config';
 import { createRevealRenderer } from './createRevealRenderer';
 import { drawWords } from './drawWords';
-import { invertMatrix, parallaxConfig, tiltMatrix } from './parallax';
+import { Gaze, invertMatrix, parallaxConfig, tiltMatrix } from './parallax';
 import { photoSizes, photoSrcSet } from './photoSources';
 import { advanceTrail, toPhotoPoint, trailEase } from './trail';
 import { useParallax } from './useParallax';
@@ -30,6 +32,7 @@ export const useRevealEffect = (revealSrc: string, settings: Settings) => {
   const { stageRef, frameRef, photoRef, wordsRef, trackRef, gaze } =
     useParallax();
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const raceRef = useRef<RaceMoment>({ head: 0, tail: 0 });
   const { palettes } = useTheme();
 
   const chosen = useRef(settings);
@@ -50,7 +53,7 @@ export const useRevealEffect = (revealSrc: string, settings: Settings) => {
 
       const start = (image: HTMLImageElement) => {
         const { trailPoints, trailSpeed, tailScale } = revealConfig;
-        const { wordsSlide } = parallaxConfig;
+        const { wordsSlide, trackSlide } = parallaxConfig;
         const renderer = createRevealRenderer(canvas, image, trailPoints);
         if (!renderer) return;
 
@@ -82,11 +85,15 @@ export const useRevealEffect = (revealSrc: string, settings: Settings) => {
           );
           const { translate } = words.style;
           words.style.translate = 'none';
-          renderer.setView(drawWords(words, screen, scale), {
-            left: (photoBox.left - screen.left) * scale,
-            top: (photoBox.top - screen.top) * scale,
-            width: photoBox.width * scale,
-            height: photoBox.height * scale,
+          renderer.setView({
+            words: drawWords(words, screen, scale),
+            track: drawTrackMap(screen, scale),
+            photo: {
+              left: (photoBox.left - screen.left) * scale,
+              top: (photoBox.top - screen.top) * scale,
+              width: photoBox.width * scale,
+              height: photoBox.height * scale,
+            },
           });
           words.style.translate = translate;
           needsDraw = true;
@@ -97,8 +104,12 @@ export const useRevealEffect = (revealSrc: string, settings: Settings) => {
           if (!cancelled) resize();
         });
 
+        const slide = (reach: Gaze) => ({
+          x: gaze.current.x * reach.x,
+          y: gaze.current.y * reach.y,
+        });
         const render = (time: number, deltaMs: number) => {
-          if (head.radius < 0.001 && !needsDraw) return;
+          if (head.radius <= 0 && !needsDraw) return;
           const { trail: length, palette } = chosen.current;
           const ease = prefersCalm()
             ? 1
@@ -110,12 +121,11 @@ export const useRevealEffect = (revealSrc: string, settings: Settings) => {
             wobble: head.wobble,
             palette: palettes[palette],
             tilt: invertMatrix(tiltMatrix(gaze.current)),
-            wordsShift: {
-              x: gaze.current.x * wordsSlide.x,
-              y: gaze.current.y * wordsSlide.y,
-            },
+            wordsShift: slide(wordsSlide),
+            trackShift: slide(trackSlide),
+            race: raceRef.current,
           });
-          needsDraw = head.radius >= 0.001;
+          needsDraw = head.radius > 0;
         };
         gsap.ticker.add(render);
 
@@ -169,5 +179,13 @@ export const useRevealEffect = (revealSrc: string, settings: Settings) => {
     { dependencies: [revealSrc] },
   );
 
-  return { stageRef, frameRef, photoRef, wordsRef, trackRef, canvasRef };
+  return {
+    stageRef,
+    frameRef,
+    photoRef,
+    wordsRef,
+    trackRef,
+    canvasRef,
+    raceRef,
+  };
 };

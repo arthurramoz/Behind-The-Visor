@@ -94,7 +94,7 @@ export const createBlobMotion = ({
 
   const rest = gsap
     .delayedCall(blobConfig.restDelay, () =>
-      shrink(blobConfig.fadeDuration, 'sine.in'),
+      shrink(blobConfig.fadeDuration, 'power1.inOut'),
     )
     .pause();
 

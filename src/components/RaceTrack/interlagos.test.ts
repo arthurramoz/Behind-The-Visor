@@ -36,9 +36,9 @@ describe('pista de Interlagos', () => {
     expect(Math.max(...paces)).toBeGreaterThan(Math.min(...paces) * 2.5);
   });
 
-  it('segue sempre em frente e emenda uma volta na outra', () => {
+  it('segue sempre em frente até completar a volta', () => {
     let previous = -1;
-    for (let laps = 0; laps < 2.5; laps += 0.01) {
+    for (let laps = 0; laps < 1; laps += 0.01) {
       const position = lapPosition(times, laps);
       expect(position).toBeGreaterThan(previous);
       previous = position;

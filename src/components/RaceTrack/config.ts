@@ -1,5 +1,5 @@
 export const raceConfig = {
-  lapSeconds: 2,
+  lapSeconds: 1.6,
   tailLaps: 0.7,
   slowestPace: 0.2,
   fullSpeedRadius: 320,
