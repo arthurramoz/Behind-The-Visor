@@ -54,8 +54,10 @@ float smoothUnion(float a, float b, float k) {
 float trackLine(vec2 uv) {
   vec4 line = texture2D(u_track, uv);
   if (line.a < 0.02 || u_race.x <= u_race.y) return 0.0;
-  float fresh = (line.r / line.a - u_race.y) / (u_race.x - u_race.y);
-  return line.a * step(0.0, fresh) * step(fresh, 1.0) * min(1.0, fresh * ${TRAIL_STRENGTH});
+  float at = line.r / line.a;
+  float passed = at - step(u_race.x, at);
+  float fresh = (passed - u_race.y) / (u_race.x - u_race.y);
+  return line.a * step(0.0, fresh) * min(1.0, fresh * ${TRAIL_STRENGTH});
 }
 
 void main() {

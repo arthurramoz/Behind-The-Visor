@@ -1,4 +1,4 @@
-import type { RaceMoment } from './raceMoment';
+import { RaceMoment, trailFreshness } from './raceMoment';
 import type { Segment } from './trackView';
 
 interface RaceFrame extends RaceMoment {
@@ -14,12 +14,11 @@ export const drawRace = (
   context: CanvasRenderingContext2D,
   { segments, head, tail, color, lineWidth }: RaceFrame,
 ) => {
-  if (head <= tail) return;
   const fades = Array.from({ length: FADE_STEPS }, () => new Path2D());
 
   segments.forEach(({ at, fromX, fromY, toX, toY }) => {
-    if (at < tail || at > head) return;
-    const freshness = (at - tail) / (head - tail);
+    const freshness = trailFreshness(at, { head, tail });
+    if (freshness === 0) return;
     const fade =
       fades[Math.min(FADE_STEPS - 1, Math.floor(freshness * FADE_STEPS))];
     fade.moveTo(fromX, fromY);
