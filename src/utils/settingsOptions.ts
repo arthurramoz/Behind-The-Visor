@@ -14,7 +14,6 @@ type Options = {
   };
 };
 
-/** Textos e ordem da tela de configurações. */
 export const settingsOptions: Options = {
   palette: {
     label: 'Cores',

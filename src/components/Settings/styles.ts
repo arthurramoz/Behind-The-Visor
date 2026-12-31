@@ -1,6 +1,5 @@
 import styled from 'styled-components';
 
-/** Corta o que passa da borda enquanto a página desce, para não surgir barra de rolagem. */
 export const PageClip = styled.div`
   overflow: clip;
 `;
@@ -45,10 +44,6 @@ export const Panel = styled.div`
   visibility: hidden;
 `;
 
-/**
- * Só as opções rolam, abaixo do topo. Se a área que rola ocupar a tela inteira, o Chrome do
- * celular esconde a barra do navegador, e a página inicial volta fora do lugar.
- */
 export const ScrollArea = styled.div`
   position: absolute;
   inset: 5rem 0 0;
@@ -79,7 +74,6 @@ export const PreviewFrame = styled.div`
   max-height: calc(100svh - 8.5rem);
   overflow: clip;
 
-  /* Tela baixa: a miniatura fica parada enquanto as opções rolam. */
   @media (max-height: 640px) {
     position: sticky;
     top: 1rem;
@@ -177,7 +171,6 @@ export const Choice = styled.label`
   }
 `;
 
-/** As duas cores da paleta: metade fundo, metade mancha. */
 export const Swatch = styled.i<{ $colors: { sky: string; signal: string } }>`
   width: 1.5rem;
   height: 1.5rem;

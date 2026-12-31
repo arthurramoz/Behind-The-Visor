@@ -29,7 +29,6 @@ const SettingsContext = createContext<SettingsContextData>({
 export const SettingsProvider = ({ children }: PropsWithChildren) => {
   const [settings, setSettings] = useState(defaultSettings);
 
-  // O servidor não conhece as escolhas: elas entram depois que a página abre no navegador.
   useEffect(() => setSettings(loadSettings()), []);
 
   const changeSetting = useCallback<SettingsContextData['changeSetting']>(

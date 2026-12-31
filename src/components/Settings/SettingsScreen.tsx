@@ -27,7 +27,6 @@ import { usePanelMotion } from './usePanelMotion';
 
 const names = Object.keys(settingsOptions) as SettingName[];
 
-/** Envolve a página: a engrenagem fica no canto e a tela de configurações desce por cima. */
 const SettingsScreen = ({ children }: PropsWithChildren) => {
   const { settings } = useSettings();
   const [open, setOpen] = useState(false);
@@ -39,7 +38,6 @@ const SettingsScreen = ({ children }: PropsWithChildren) => {
     settings.motion === 'reduced',
   );
 
-  // Com a tela aberta, o teclado e o leitor de tela não alcançam a página de trás.
   useEffect(() => {
     if (!wasOpened) return;
     pageRef.current?.toggleAttribute('inert', open);

@@ -1,7 +1,6 @@
 import Image from 'next/image';
 import styled, { createGlobalStyle } from 'styled-components';
 
-/** A página cabe em uma tela: nada rola, e a sobra embaixo continua a cor do uniforme. */
 export const SingleScreen = createGlobalStyle`
   html {
     overscroll-behavior: none;
@@ -13,7 +12,6 @@ export const SingleScreen = createGlobalStyle`
 `;
 
 export const Stage = styled.section<{ $background: string }>`
-  /* Largura da foto: cobre a tela e, no celular, mostra os ombros sem cortar o capacete. */
   --photo-width: max(100vw, min(177.78svh, 230vw));
   --photo-height: calc(var(--photo-width) * 0.5625);
   --gutter: clamp(1rem, 2.6vw, 3rem);
@@ -23,12 +21,10 @@ export const Stage = styled.section<{ $background: string }>`
   overflow: clip;
   background: ${({ $background }) => $background};
   transition: background-color 0.4s ease-out;
-  /* O dedo move a mancha em qualquer direção; a pinça ainda amplia a tela. */
   touch-action: pinch-zoom;
   user-select: none;
 `;
 
-/* O nome fica atrás da foto: uma palavra de cada lado e a do meio escondida pela cabeça. */
 export const Title = styled.h1`
   position: absolute;
   top: calc(
@@ -55,7 +51,6 @@ export const Title = styled.h1`
     transform: translateX(-50%);
   }
 
-  /* Tela em pé: não há espaço ao lado da cabeça, então o nome sobe para cima dela. */
   @media (max-aspect-ratio: 61/100) {
     top: auto;
     bottom: calc(var(--photo-height) * 0.93);

@@ -4,7 +4,6 @@ import LogoMark from './LogoMark';
 import { Container } from './styles';
 
 interface LogoProps {
-  /** Versão para fundo escuro. */
   light?: boolean;
 }
 
