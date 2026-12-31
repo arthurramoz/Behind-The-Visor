@@ -1,7 +1,8 @@
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { useTheme } from 'styled-components';
+import type { Settings } from '@/types/settings';
 import { revealConfig } from './config';
 import { createRevealRenderer } from './createRevealRenderer';
 import { drawWords } from './drawWords';
@@ -22,12 +23,18 @@ const loadImage = async (src: string) => {
 };
 
 /** Liga o mouse e o toque ao canvas, que cobre a tela inteira por cima da foto. */
-export const useRevealEffect = (revealSrc: string) => {
+export const useRevealEffect = (revealSrc: string, settings: Settings) => {
   const stageRef = useRef<HTMLElement>(null);
   const photoRef = useRef<HTMLImageElement>(null);
   const wordsRef = useRef<HTMLHeadingElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const { colors } = useTheme();
+  const { palettes } = useTheme();
+
+  // O efeito lê as escolhas a cada quadro, sem recarregar a foto quando elas mudam.
+  const chosen = useRef(settings);
+  useEffect(() => {
+    chosen.current = settings;
+  }, [settings]);
 
   useGSAP(
     () => {
@@ -41,17 +48,13 @@ export const useRevealEffect = (revealSrc: string) => {
       let stop: (() => void) | undefined;
 
       const start = (image: HTMLImageElement) => {
-        const { trailPoints, radius, trailSpeed, tailScale, followDuration } =
+        const { trailPoints, trailSpeed, tailScale, followDuration } =
           revealConfig;
-        const renderer = createRevealRenderer(canvas, image, trailPoints, {
-          background: colors.signal,
-          ink: colors.white,
-        });
+        const isCalm = () => chosen.current.motion === 'reduced';
+        const chosenRadius = () => revealConfig.radius[chosen.current.size];
+        const renderer = createRevealRenderer(canvas, image, trailPoints);
         if (!renderer) return;
 
-        const calm = window.matchMedia(
-          '(prefers-reduced-motion: reduce)',
-        ).matches;
         const aspect = image.naturalWidth / image.naturalHeight;
         const head = { x: aspect * 0.28, y: 0.3, radius: 0 };
         const trail = new Float32Array(trailPoints * 3);
@@ -83,21 +86,27 @@ export const useRevealEffect = (revealSrc: string) => {
 
         const render = (time: number, deltaMs: number) => {
           if (head.radius < 0.001 && !needsDraw) return;
-          const ease = calm ? 1 : trailEase(trailSpeed, deltaMs);
+          const { trail: length, palette } = chosen.current;
+          const ease = isCalm() ? 1 : trailEase(trailSpeed[length], deltaMs);
           advanceTrail(trail, head, ease, tailScale);
           renderer.draw({
             trail,
-            time: calm ? 0 : time,
+            time: isCalm() ? 0 : time,
             wobble: revealConfig.wobble,
+            palette: palettes[palette],
           });
           needsDraw = head.radius >= 0.001;
         };
         gsap.ticker.add(render);
 
         // Demonstração: a mancha atravessa o rosto uma vez, até a pessoa mexer o mouse.
-        const intro = gsap.timeline({ paused: calm, delay: 0.6 });
+        const intro = gsap.timeline({ paused: isCalm(), delay: 0.6 });
         intro
-          .to(head, { radius, duration: 0.7, ease: 'power2.out' })
+          .to(head, {
+            radius: chosenRadius(),
+            duration: 0.7,
+            ease: 'power2.out',
+          })
           .to(
             head,
             { x: aspect * 0.56, y: 0.26, duration: 1.8, ease: 'sine.inOut' },
@@ -128,15 +137,15 @@ export const useRevealEffect = (revealSrc: string) => {
               gatherTrail(trail, head);
             }
             gsap.to(head, {
-              radius,
-              duration: calm ? 0 : 0.5,
+              radius: chosenRadius(),
+              duration: isCalm() ? 0 : 0.5,
               ease: 'power2.out',
             });
           }
           gsap.to(head, {
             x,
             y,
-            duration: calm ? 0 : followDuration,
+            duration: isCalm() ? 0 : followDuration,
             ease: 'power3.out',
             overwrite: 'auto',
           });
@@ -146,7 +155,7 @@ export const useRevealEffect = (revealSrc: string) => {
           visible = false;
           gsap.to(head, {
             radius: 0,
-            duration: calm ? 0 : 0.6,
+            duration: isCalm() ? 0 : 0.6,
             ease: 'power2.inOut',
             overwrite: 'auto',
           });
