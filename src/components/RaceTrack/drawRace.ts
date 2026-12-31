@@ -27,7 +27,7 @@ export const drawRace = (
 
   context.strokeStyle = color;
   context.lineWidth = lineWidth;
-  context.lineCap = 'round';
+  context.lineCap = 'butt';
   fades.forEach((fade, i) => {
     context.globalAlpha = Math.min(1, ((i + 1) / FADE_STEPS) * TRAIL_STRENGTH);
     context.stroke(fade);
