@@ -67,10 +67,6 @@ export const Figure = styled.svg`
   transform-origin: 50% 100%;
   transition: transform ${spring};
 
-  circle {
-    transition: r 0.35s ease-out, cx 0.35s ease-out, cy 0.35s ease-out;
-  }
-
   @media ${tall} {
     top: calc(54cqh - 7.5rem);
     bottom: auto;
@@ -83,10 +79,6 @@ export const Figure = styled.svg`
 
   @media (prefers-reduced-motion: reduce) {
     transition: none;
-
-    circle {
-      transition: none;
-    }
   }
 `;
 
@@ -152,6 +144,7 @@ export const Name = styled.span<{ $letters: number }>`
   color: ${({ theme }) => theme.colors.navy};
 
   @media ${tall} {
+    z-index: 1;
     top: calc(1.6rem - 1.5cqh);
     left: 1.25rem;
     font-size: min(var(--fit), 0.6rem + 35cqh);

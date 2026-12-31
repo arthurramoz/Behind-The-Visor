@@ -84,8 +84,13 @@ const SettingsScreen = ({ children }: PropsWithChildren) => {
             <Stage>
               <Scenes role="radiogroup" aria-label={palette.label}>
                 {wasOpened &&
-                  palette.choices.map(({ value, label }) => (
-                    <Scene key={value} palette={value} label={label} />
+                  palette.choices.map(({ value, label }, i) => (
+                    <Scene
+                      key={value}
+                      palette={value}
+                      label={label}
+                      startSeconds={0.5 + i * 1.3}
+                    />
                   ))}
               </Scenes>
               <Dock />
