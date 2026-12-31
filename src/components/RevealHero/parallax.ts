@@ -22,6 +22,7 @@ export const parallaxConfig = {
   turn: { x: 0.12, y: 0.07 },
   distance: 1.6,
   wordsSlide: { x: 0.012, y: -0.008 },
+  trackSlide: { x: 0.024, y: -0.016 },
   followSpeed: 5,
 };
 

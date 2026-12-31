@@ -6,3 +6,15 @@ export const revealConfig = {
   wobble: 0.09,
   followDuration: 0.35,
 };
+
+export const blobConfig = {
+  restDelay: 0.5,
+  fadeDuration: 2.6,
+  firstPassDelay: 3,
+  nextPassDelay: 4,
+  passScale: 0.38,
+  passWobble: 0.035,
+  speed: 1.15,
+  heights: { top: 0.2, bottom: 0.55 },
+  sway: 0.07,
+};
