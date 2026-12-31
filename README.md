@@ -10,7 +10,7 @@
   [![CI](https://github.com/arthurramoz/Behind-The-Visor/actions/workflows/ci.yml/badge.svg)](https://github.com/arthurramoz/Behind-The-Visor/actions/workflows/ci.yml)
 </div>
 
-![A pilot whose helmet appears under a moving orange shape, followed by the settings screen sliding down](docs/images/demo.gif)
+![A pilot whose helmet appears under a moving orange shape, followed by the settings screen sliding down](docs/images/demo.webp)
 
 ## About
 
@@ -21,6 +21,7 @@ I built it to practice WebGL, motion and image performance in a real, published 
 ## Features
 
 - **Fluid reveal** with an organic edge and a trail, for mouse and touch
+- **Parallax** that tilts the pilot as the pointer moves, with the helmet locked to the face
 - **Title that changes color** only where the shape passes over it
 - **Settings screen** that pours down in three liquid layers and previews each choice
 - **Rounded buttons** that the same fluid shape fills on hover and on selection

@@ -7,8 +7,10 @@ import { prefersCalm } from '@/utils/prefersCalm';
 import { revealConfig } from './config';
 import { createRevealRenderer } from './createRevealRenderer';
 import { drawWords } from './drawWords';
+import { invertMatrix, parallaxConfig, tiltMatrix } from './parallax';
 import { photoSizes, photoSrcSet } from './photoSources';
 import { advanceTrail, gatherTrail, toPhotoPoint, trailEase } from './trail';
+import { useParallax } from './useParallax';
 
 gsap.registerPlugin(useGSAP);
 
@@ -24,9 +26,7 @@ const loadImage = async (src: string) => {
 };
 
 export const useRevealEffect = (revealSrc: string, settings: Settings) => {
-  const stageRef = useRef<HTMLElement>(null);
-  const photoRef = useRef<HTMLImageElement>(null);
-  const wordsRef = useRef<HTMLHeadingElement>(null);
+  const { stageRef, frameRef, photoRef, wordsRef, gaze } = useParallax();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const { palettes } = useTheme();
 
@@ -39,9 +39,9 @@ export const useRevealEffect = (revealSrc: string, settings: Settings) => {
     () => {
       const stage = stageRef.current;
       const canvas = canvasRef.current;
-      const photo = photoRef.current;
+      const frame = frameRef.current;
       const words = wordsRef.current;
-      if (!stage || !canvas || !photo || !words) return;
+      if (!stage || !canvas || !frame || !words) return;
 
       let cancelled = false;
       let stop: (() => void) | undefined;
@@ -49,6 +49,7 @@ export const useRevealEffect = (revealSrc: string, settings: Settings) => {
       const start = (image: HTMLImageElement) => {
         const { trailPoints, trailSpeed, tailScale, followDuration } =
           revealConfig;
+        const { wordsSlide } = parallaxConfig;
         const chosenRadius = () => revealConfig.radius[chosen.current.size];
         const renderer = createRevealRenderer(canvas, image, trailPoints);
         if (!renderer) return;
@@ -62,18 +63,21 @@ export const useRevealEffect = (revealSrc: string, settings: Settings) => {
 
         const resize = () => {
           const screen = canvas.getBoundingClientRect();
-          const photoBox = photo.getBoundingClientRect();
+          const photoBox = frame.getBoundingClientRect();
           const scale = Math.min(
             window.devicePixelRatio,
             MAX_PIXEL_RATIO,
             MAX_CANVAS_WIDTH / screen.width,
           );
+          const { translate } = words.style;
+          words.style.translate = 'none';
           renderer.setView(drawWords(words, screen, scale), {
             left: (photoBox.left - screen.left) * scale,
             top: (photoBox.top - screen.top) * scale,
             width: photoBox.width * scale,
             height: photoBox.height * scale,
           });
+          words.style.translate = translate;
           needsDraw = true;
         };
         const observer = new ResizeObserver(resize);
@@ -94,6 +98,11 @@ export const useRevealEffect = (revealSrc: string, settings: Settings) => {
             time: prefersCalm() ? 0 : time,
             wobble: revealConfig.wobble,
             palette: palettes[palette],
+            tilt: invertMatrix(tiltMatrix(gaze.current)),
+            wordsShift: {
+              x: gaze.current.x * wordsSlide.x,
+              y: gaze.current.y * wordsSlide.y,
+            },
           });
           needsDraw = head.radius >= 0.001;
         };
@@ -125,7 +134,7 @@ export const useRevealEffect = (revealSrc: string, settings: Settings) => {
           const { x, y } = toPhotoPoint(
             clientX,
             clientY,
-            photo.getBoundingClientRect(),
+            frame.getBoundingClientRect(),
           );
           if (!visible) {
             visible = true;
@@ -206,5 +215,5 @@ export const useRevealEffect = (revealSrc: string, settings: Settings) => {
     { dependencies: [revealSrc] },
   );
 
-  return { stageRef, photoRef, wordsRef, canvasRef };
+  return { stageRef, frameRef, photoRef, wordsRef, canvasRef };
 };
