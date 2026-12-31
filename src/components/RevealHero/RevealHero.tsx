@@ -24,14 +24,25 @@ interface RevealHeroProps {
 const RevealHero = ({ title, baseSrc, revealSrc, alt }: RevealHeroProps) => {
   const { palettes } = useTheme();
   const { settings } = useSettings();
-  const { stageRef, frameRef, photoRef, wordsRef, trackRef, canvasRef } =
-    useRevealEffect(revealSrc, settings);
+  const {
+    stageRef,
+    frameRef,
+    photoRef,
+    wordsRef,
+    trackRef,
+    canvasRef,
+    raceRef,
+  } = useRevealEffect(revealSrc, settings);
 
   return (
     <>
       <SingleScreen />
       <Stage ref={stageRef} $background={palettes[settings.palette].sky}>
-        <RaceTrack ref={trackRef} color={palettes[settings.palette].ink} />
+        <RaceTrack
+          ref={trackRef}
+          color={palettes[settings.palette].track}
+          momentRef={raceRef}
+        />
         <Title ref={wordsRef} aria-label={title.join(' ')}>
           {title.map(word => (
             <span key={word}>{word}</span>

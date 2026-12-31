@@ -17,11 +17,17 @@ export const showItems = (holder: HTMLElement, calm: boolean) => {
 
   gsap.fromTo(
     swing,
-    { yPercent: -140, rotation: -28, scale: 1, opacity: 1 },
+    {
+      yPercent: -130,
+      rotation: i => (i % 2 ? 14 : -14),
+      scale: 1,
+      opacity: 1,
+    },
     {
       ...resting,
       duration: 0.9,
-      delay: 0.3,
+      delay: 0.28,
+      stagger: 0.08,
       ease: 'elastic.out(0.9, 0.6)',
       overwrite: true,
     },
@@ -49,7 +55,7 @@ export const showItems = (holder: HTMLElement, calm: boolean) => {
     {
       ...resting,
       duration: 0.65,
-      delay: 0.42,
+      delay: 0.55,
       stagger: 0.02,
       ease: 'elastic.out(1, 0.55)',
       overwrite: true,
@@ -78,8 +84,9 @@ export const hideItems = (holder: HTMLElement, calm: boolean) => {
   gsap.to(swing, {
     ...leaving,
     duration: calm ? 0 : 0.45,
-    yPercent: -140,
-    rotation: 20,
+    yPercent: -130,
+    rotation: i => (i % 2 ? -10 : 10),
+    stagger: calm ? 0 : 0.05,
     ease: 'power3.in',
   });
 };

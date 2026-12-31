@@ -9,7 +9,7 @@ export const revealConfig = {
 
 export const blobConfig = {
   restDelay: 0.5,
-  fadeDuration: 2.6,
+  fadeDuration: 1.2,
   firstPassDelay: 3,
   nextPassDelay: 4,
   passScale: 0.38,

@@ -2,15 +2,14 @@ import gsap from 'gsap';
 import type { PointerEvent } from 'react';
 import { useTheme } from 'styled-components';
 import { prefersCalm } from '@/utils/prefersCalm';
-import { Heading, Letter } from './styles';
+import { Letter, Name } from './sceneStyles';
 
-interface TitleLettersProps {
-  id: string;
+interface SceneNameProps {
   text: string;
   color: string;
 }
 
-const TitleLetters = ({ id, text, color }: TitleLettersProps) => {
+const SceneName = ({ text, color }: SceneNameProps) => {
   const { colors } = useTheme();
   const letters = Array.from(text, (letter, position) => ({
     letter,
@@ -34,21 +33,21 @@ const TitleLetters = ({ id, text, color }: TitleLettersProps) => {
         yPercent: 0,
         rotation: 0,
         scale: 1,
-        color: colors.white,
+        color: colors.navy,
         duration: 1.1,
         ease: 'elastic.out(1.2, 0.35)',
       });
   };
 
   return (
-    <Heading id={id} aria-label={text}>
+    <Name $letters={text.length} aria-hidden="true">
       {letters.map(({ letter, key }) => (
-        <Letter key={key} data-letter aria-hidden="true">
+        <Letter key={key} data-letter>
           <span onPointerEnter={jump}>{letter}</span>
         </Letter>
       ))}
-    </Heading>
+    </Name>
   );
 };
 
-export default TitleLetters;
+export default SceneName;

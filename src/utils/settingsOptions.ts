@@ -23,7 +23,7 @@ export const settingsOptions: Options = {
     ],
   },
   size: {
-    label: 'Tamanho da mancha',
+    label: 'Mancha',
     choices: [
       { value: 'small', label: 'Pequena' },
       { value: 'medium', label: 'Média' },

@@ -1,6 +1,12 @@
+import type { RaceMoment } from '@/components/RaceTrack/raceMoment';
 import { Matrix3, parallaxConfig } from './parallax';
 import { buildFragmentShader, NOISE_SIZE, vertexShader } from './shaders';
 import { PhotoBox, trailBounds } from './trail';
+
+interface Shift {
+  x: number;
+  y: number;
+}
 
 export interface RevealFrame {
   trail: Float32Array;
@@ -8,16 +14,25 @@ export interface RevealFrame {
   wobble: number;
   palette: RevealPalette;
   tilt: Matrix3;
-  wordsShift: { x: number; y: number };
+  wordsShift: Shift;
+  trackShift: Shift;
+  race: RaceMoment;
 }
 
 export interface RevealPalette {
   signal: string;
   ink: string;
+  trackInBlob: string;
+}
+
+export interface RevealView {
+  words: HTMLCanvasElement;
+  track: HTMLCanvasElement;
+  photo: PhotoBox;
 }
 
 export interface RevealRenderer {
-  setView: (words: HTMLCanvasElement, photo: PhotoBox) => void;
+  setView: (view: RevealView) => void;
   draw: (frame: RevealFrame) => void;
   destroy: () => void;
 }
@@ -110,6 +125,7 @@ export const createRevealRenderer = (
   const photoTexture = createTexture(gl, 0);
   const wordsTexture = createTexture(gl, 1);
   const noiseTexture = createNoiseTexture(gl, 2);
+  const trackTexture = createTexture(gl, 3);
   uploadTexture(gl, 0, image);
 
   const uniform = (name: string) => gl.getUniformLocation(program, name);
@@ -118,6 +134,9 @@ export const createRevealRenderer = (
   const wobble = uniform('u_wobble');
   const tilt = uniform('u_tilt');
   const wordsShift = uniform('u_wordsShift');
+  const trackShift = uniform('u_trackShift');
+  const trackColor = uniform('u_trackColor');
+  const race = uniform('u_race');
   const aspect = image.naturalWidth / image.naturalHeight;
   gl.uniform1f(uniform('u_aspect'), aspect);
   gl.uniform2f(uniform('u_pivot'), aspect / 2, parallaxConfig.pivotY);
@@ -125,15 +144,16 @@ export const createRevealRenderer = (
   gl.uniform1i(uniform('u_image'), 0);
   gl.uniform1i(uniform('u_words'), 1);
   gl.uniform1i(uniform('u_noise'), 2);
+  gl.uniform1i(uniform('u_track'), 3);
   const background = uniform('u_background');
   const ink = uniform('u_ink');
   const photoArea = uniform('u_photo');
   let photo: PhotoBox = { left: 0, top: 0, width: 1, height: 1 };
 
   return {
-    setView: (words, photoBox) => {
-      const { width, height } = words;
-      photo = photoBox;
+    setView: view => {
+      const { width, height } = view.words;
+      photo = view.photo;
       canvas.width = width;
       canvas.height = height;
       gl.viewport(0, 0, width, height);
@@ -144,7 +164,8 @@ export const createRevealRenderer = (
         photo.width / width,
         photo.height / height,
       );
-      uploadTexture(gl, 1, words);
+      uploadTexture(gl, 1, view.words);
+      uploadTexture(gl, 3, view.track);
     },
     draw: frame => {
       const scale = photo.height;
@@ -161,13 +182,18 @@ export const createRevealRenderer = (
       gl.uniform3fv(trail, frame.trail);
       gl.uniform3fv(background, toRgb(frame.palette.signal));
       gl.uniform3fv(ink, toRgb(frame.palette.ink));
+      gl.uniform3fv(trackColor, toRgb(frame.palette.trackInBlob));
+      gl.uniform2f(race, frame.race.head, frame.race.tail);
       const [a, b, c, d, e, f, g, h, i] = frame.tilt;
       gl.uniformMatrix3fv(tilt, false, [a, d, g, b, e, h, c, f, i]);
-      gl.uniform2f(
-        wordsShift,
-        (frame.wordsShift.x * scale) / canvas.width,
-        (frame.wordsShift.y * scale) / canvas.height,
-      );
+      const shift = (location: typeof wordsShift, { x, y }: Shift) =>
+        gl.uniform2f(
+          location,
+          (x * scale) / canvas.width,
+          (y * scale) / canvas.height,
+        );
+      shift(wordsShift, frame.wordsShift);
+      shift(trackShift, frame.trackShift);
       gl.uniform1f(time, frame.time);
       gl.uniform1f(wobble, frame.wobble);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -176,6 +202,7 @@ export const createRevealRenderer = (
       gl.deleteTexture(photoTexture);
       gl.deleteTexture(wordsTexture);
       gl.deleteTexture(noiseTexture);
+      gl.deleteTexture(trackTexture);
       gl.deleteBuffer(buffer);
       gl.deleteProgram(program);
       gl.deleteShader(vertex);
