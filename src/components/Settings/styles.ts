@@ -220,5 +220,7 @@ export const Glyph = styled.svg<{ $width: number }>`
 `;
 
 export const Note = styled.p`
-  font-size: 1rem;
+  font-family: ${({ theme }) => theme.fonts.modern};
+  font-size: 1.0625rem;
+  font-weight: 500;
 `;

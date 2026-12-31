@@ -11,7 +11,7 @@ const display = Saira_Condensed({
 });
 
 const modern = Funnel_Display({
-  weight: ['600', '700'],
+  weight: ['500', '600', '700'],
   subsets: ['latin'],
   variable: '--font-modern',
 });
