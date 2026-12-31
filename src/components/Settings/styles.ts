@@ -2,6 +2,7 @@ import styled, { css } from 'styled-components';
 import { FluidRoot } from '@/components/FluidButton/styles';
 
 export const PageClip = styled.div`
+  position: relative;
   overflow: clip;
 `;
 

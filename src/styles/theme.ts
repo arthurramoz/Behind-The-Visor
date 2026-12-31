@@ -75,6 +75,7 @@ export const theme = {
     phone: '640px',
     tablet: '960px',
     tall: '4/5',
+    wide: '3/2',
     short: '480px',
   },
   fonts: {
