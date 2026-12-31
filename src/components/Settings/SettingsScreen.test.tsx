@@ -56,12 +56,26 @@ describe('SettingsScreen', () => {
     renderScreen();
     const dialog = openScreen();
     const scrollArea = screen.getByRole('heading', { name: 'Configurações' })
-      .parentElement?.parentElement?.parentElement as HTMLElement;
+      .parentElement as HTMLElement;
     scrollArea.scrollTop = 200;
 
     fireEvent.keyDown(dialog, { key: 'Escape' });
 
     await waitFor(() => expect(scrollArea.scrollTop).toBe(0));
+  });
+
+  it('troca o cenário sem perder a mancha e o rastro escolhidos', () => {
+    renderScreen();
+    openScreen();
+
+    fireEvent.click(screen.getByRole('radio', { name: 'Longo' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'Pista' }));
+
+    expect(loadSettings()).toEqual({
+      palette: 'runway',
+      size: 'medium',
+      trail: 'long',
+    });
   });
 
   it('marca e salva a opção escolhida', () => {
