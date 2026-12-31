@@ -6,8 +6,7 @@ export const PageClip = styled.div`
 `;
 
 export const CornerButton = styled.button<{ $light?: boolean }>`
-  /* O de fechar fica fixo: não some quando as opções rolam. */
-  position: ${({ $light }) => ($light ? 'fixed' : 'absolute')};
+  position: absolute;
   z-index: 2;
   top: clamp(1rem, 2.6vw, 2rem);
   right: clamp(1rem, 2.6vw, 3rem);
@@ -40,11 +39,22 @@ export const Panel = styled.div`
   position: fixed;
   z-index: 10;
   inset: 0;
-  overflow: hidden auto;
-  overscroll-behavior: contain;
+  overflow: clip;
   background: ${({ theme }) => theme.colors.navy};
   color: ${({ theme }) => theme.colors.white};
   visibility: hidden;
+`;
+
+/**
+ * Só as opções rolam, abaixo do topo. Se a área que rola ocupar a tela inteira, o Chrome do
+ * celular esconde a barra do navegador, e a página inicial volta fora do lugar.
+ */
+export const ScrollArea = styled.div`
+  position: absolute;
+  inset: 5rem 0 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scroll-behavior: auto;
 `;
 
 export const Content = styled.div`
@@ -55,7 +65,7 @@ export const Content = styled.div`
   max-width: 82rem;
   min-height: 100%;
   margin: 0 auto;
-  padding: 6rem clamp(1rem, 2.6vw, 3rem) 2.5rem;
+  padding: 1rem clamp(1rem, 2.6vw, 3rem) 2.5rem;
 
   @media (max-width: ${({ theme }) => theme.breakpoints.phone}) {
     grid-template-columns: minmax(0, 1fr);
@@ -72,7 +82,7 @@ export const PreviewFrame = styled.div`
   /* Tela baixa: a miniatura fica parada enquanto as opções rolam. */
   @media (max-height: 640px) {
     position: sticky;
-    top: 6rem;
+    top: 1rem;
     align-self: start;
   }
 

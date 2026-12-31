@@ -48,6 +48,18 @@ describe('SettingsScreen', () => {
     );
   });
 
+  it('volta para o topo depois de fechar com a rolagem embaixo', async () => {
+    renderScreen();
+    const dialog = openScreen();
+    const scrollArea = screen.getByRole('heading', { name: 'Configurações' })
+      .parentElement?.parentElement?.parentElement as HTMLElement;
+    scrollArea.scrollTop = 200;
+
+    fireEvent.keyDown(dialog, { key: 'Escape' });
+
+    await waitFor(() => expect(scrollArea.scrollTop).toBe(0));
+  });
+
   it('marca e salva a opção escolhida', () => {
     renderScreen();
     openScreen();

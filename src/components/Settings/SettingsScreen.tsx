@@ -14,7 +14,15 @@ import { settingsOptions } from '@/utils/settingsOptions';
 import EffectPreview from './EffectPreview';
 import { CloseIcon, GearIcon } from './icons';
 import OptionGroup from './OptionGroup';
-import { Content, CornerButton, Form, Note, PageClip, Panel } from './styles';
+import {
+  Content,
+  CornerButton,
+  Form,
+  Note,
+  PageClip,
+  Panel,
+  ScrollArea,
+} from './styles';
 import { usePanelMotion } from './usePanelMotion';
 
 const names = Object.keys(settingsOptions) as SettingName[];
@@ -26,7 +34,7 @@ const SettingsScreen = ({ children }: PropsWithChildren) => {
   const [wasOpened, setWasOpened] = useState(false);
   const openButton = useRef<HTMLButtonElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
-  const { pageRef, panelRef } = usePanelMotion(
+  const { pageRef, panelRef, scrollRef } = usePanelMotion(
     open,
     settings.motion === 'reduced',
   );
@@ -80,18 +88,20 @@ const SettingsScreen = ({ children }: PropsWithChildren) => {
         >
           <CloseIcon />
         </CornerButton>
-        <Content>
-          {wasOpened && <EffectPreview {...settings} />}
-          <Form>
-            <h2 id="settings-title" data-rise>
-              Configurações
-            </h2>
-            {names.map(name => (
-              <OptionGroup key={name} name={name} />
-            ))}
-            <Note data-rise>Suas escolhas ficam salvas neste navegador.</Note>
-          </Form>
-        </Content>
+        <ScrollArea ref={scrollRef}>
+          <Content>
+            {wasOpened && <EffectPreview {...settings} />}
+            <Form>
+              <h2 id="settings-title" data-rise>
+                Configurações
+              </h2>
+              {names.map(name => (
+                <OptionGroup key={name} name={name} />
+              ))}
+              <Note data-rise>Suas escolhas ficam salvas neste navegador.</Note>
+            </Form>
+          </Content>
+        </ScrollArea>
       </Panel>
     </>
   );
