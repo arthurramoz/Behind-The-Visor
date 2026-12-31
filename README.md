@@ -28,7 +28,7 @@ I built it to practice WebGL, motion and image performance in a real, published 
 - **Title that changes color** only where the shape passes over it
 - **Settings as scenes**: the screen pours down in liquid layers and shows one panel per palette. The chosen one grows, pushes the others aside and previews every choice
 - **Rounded buttons** that the same fluid shape fills on hover
-- **Three palettes**, three reveal sizes and three trail lengths, saved in the browser
+- **Three palettes**, three reveal sizes and two trail lengths, saved in the browser
 - **Responsive layout** for phones, tablets and wide screens
 
 | Settings                                     | Sunset palette                            | Runway palette                            |

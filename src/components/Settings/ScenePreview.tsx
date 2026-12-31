@@ -8,7 +8,7 @@ import { Figure } from './sceneStyles';
 const PHOTO = { width: 160, height: 90 };
 const BACKDROP = { x: -160, y: -90, width: 480, height: 270 };
 const TRAIL_POINTS = 48;
-const trailLength = { short: 0.1, medium: 0.32, long: 0.6 };
+const trailLength = { short: 0.1, medium: 0.32 };
 
 export interface Point {
   x: number;

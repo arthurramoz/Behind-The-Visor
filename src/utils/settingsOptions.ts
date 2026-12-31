@@ -35,7 +35,6 @@ export const settingsOptions: Options = {
     choices: [
       { value: 'short', label: 'Curto' },
       { value: 'medium', label: 'Médio' },
-      { value: 'long', label: 'Longo' },
     ],
   },
 };

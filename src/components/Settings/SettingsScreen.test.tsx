@@ -68,13 +68,13 @@ describe('SettingsScreen', () => {
     renderScreen();
     openScreen();
 
-    fireEvent.click(screen.getByRole('radio', { name: 'Longo' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'Curto' }));
     fireEvent.click(screen.getByRole('radio', { name: 'Pista' }));
 
     expect(loadSettings()).toEqual({
       palette: 'runway',
       size: 'medium',
-      trail: 'long',
+      trail: 'short',
     });
   });
 
