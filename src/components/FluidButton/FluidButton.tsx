@@ -6,30 +6,30 @@ import {
   Fill,
   FillClip,
   Ring,
-  VisorColors,
-  VisorRoot,
+  FluidColors,
+  FluidRoot,
 } from './styles';
-import { useVisorMotion } from './useVisorMotion';
+import { useFluidMotion } from './useFluidMotion';
 
-interface VisorProps {
-  colors: VisorColors;
+interface FluidButtonProps {
+  colors: FluidColors;
   filled?: boolean;
   children: ReactNode;
   glyph?: ReactNode;
   filledGlyph?: ReactNode;
 }
 
-const Visor = ({
+const FluidButton = ({
   colors,
   filled = false,
   children,
   glyph,
   filledGlyph = glyph,
-}: VisorProps) => {
-  const { rootRef, bodyRef, fillRef } = useVisorMotion(filled);
+}: FluidButtonProps) => {
+  const { rootRef, bodyRef, fillRef } = useFluidMotion(filled);
 
   return (
-    <VisorRoot ref={rootRef}>
+    <FluidRoot ref={rootRef}>
       <Body ref={bodyRef}>
         <Ring />
         <Edge $color={colors.edge} />
@@ -44,8 +44,8 @@ const Visor = ({
           </Fill>
         </FillClip>
       </Body>
-    </VisorRoot>
+    </FluidRoot>
   );
 };
 
-export default Visor;
+export default FluidButton;

@@ -2,7 +2,7 @@ import Providers from '@/components/Providers/Providers';
 import { theme } from '@/styles/theme';
 import { siteUrl } from '@/utils/siteUrl';
 import type { Metadata, Viewport } from 'next';
-import { Saira_Condensed, Saira_Stencil_One } from 'next/font/google';
+import { Funnel_Display, Saira_Condensed } from 'next/font/google';
 
 const display = Saira_Condensed({
   weight: '900',
@@ -10,10 +10,10 @@ const display = Saira_Condensed({
   variable: '--font-display',
 });
 
-const stencil = Saira_Stencil_One({
-  weight: '400',
+const modern = Funnel_Display({
+  weight: ['600', '700'],
   subsets: ['latin'],
-  variable: '--font-stencil',
+  variable: '--font-modern',
 });
 
 const title = 'Behind the Visor';
@@ -45,7 +45,7 @@ const RootLayout = ({
   children: React.ReactNode;
 }>) => {
   return (
-    <html lang="pt-BR" className={`${display.variable} ${stencil.variable}`}>
+    <html lang="pt-BR" className={`${display.variable} ${modern.variable}`}>
       <body>
         <Providers>{children}</Providers>
       </body>

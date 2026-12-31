@@ -56,7 +56,7 @@ export const theme = {
   },
   fonts: {
     display: "var(--font-display), 'Arial Narrow', sans-serif",
-    stencil: "var(--font-stencil), 'Arial Black', sans-serif",
+    modern: 'var(--font-modern), system-ui, sans-serif',
   },
 } as const;
 

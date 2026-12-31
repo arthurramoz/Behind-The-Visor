@@ -1,7 +1,6 @@
 import styled from 'styled-components';
-import { visorShape } from './visorShape';
 
-export interface VisorColors {
+export interface FluidColors {
   base: string;
   ink: string;
   edge: string;
@@ -10,8 +9,9 @@ export interface VisorColors {
   fillInk: string;
 }
 
-export const VisorRoot = styled.span`
+export const FluidRoot = styled.span`
   --ring: transparent;
+  --radius: 6rem;
   position: relative;
   display: block;
   touch-action: manipulation;
@@ -21,18 +21,20 @@ export const VisorRoot = styled.span`
 export const Body = styled.span`
   position: relative;
   display: block;
-  padding: 0.22rem;
+  padding: 2px;
   will-change: transform;
 `;
 
 const Layer = styled.span`
   position: absolute;
   inset: 0;
-  clip-path: ${visorShape};
+  overflow: clip;
+  border-radius: var(--radius);
 `;
 
 export const Ring = styled(Layer)`
-  inset: -0.4rem -0.55rem;
+  inset: -0.35rem;
+  border-radius: calc(var(--radius) + 0.35rem);
   background: var(--ring);
 `;
 
@@ -40,16 +42,16 @@ export const Edge = styled(Layer)<{ $color: string }>`
   background: ${({ $color }) => $color};
 `;
 
-export const Face = styled.span<{ $colors: VisorColors }>`
+export const Face = styled.span<{ $colors: FluidColors }>`
   --glyph: ${({ $colors }) => $colors.glyph};
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 0.6rem;
-  min-width: 4.25rem;
-  min-height: var(--visor-height, 3.5rem);
-  clip-path: ${visorShape};
+  min-width: var(--button-height, 3.5rem);
+  min-height: var(--button-height, 3.5rem);
+  border-radius: calc(var(--radius) - 2px);
   background: ${({ $colors }) => $colors.base};
   color: ${({ $colors }) => $colors.ink};
   transition: background-color 0.35s ease-out;
@@ -57,7 +59,7 @@ export const Face = styled.span<{ $colors: VisorColors }>`
 
 export const FillClip = styled(Layer)``;
 
-export const Fill = styled.span<{ $colors: VisorColors }>`
+export const Fill = styled.span<{ $colors: FluidColors }>`
   --glyph: ${({ $colors }) => $colors.fillInk};
   position: absolute;
   inset: 0;

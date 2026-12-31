@@ -12,7 +12,7 @@ import Logo from '@/components/Logo/Logo';
 import { useSettings } from '@/hooks/useSettings';
 import type { SettingName } from '@/types/settings';
 import { settingsOptions } from '@/utils/settingsOptions';
-import CornerVisor from './CornerVisor';
+import CornerAction from './CornerAction';
 import EffectPreview from './EffectPreview';
 import { CloseIcon, GearIcon } from './icons';
 import OptionGroup from './OptionGroup';
@@ -59,14 +59,14 @@ const SettingsScreen = ({ children }: PropsWithChildren) => {
       <PageClip>
         <div ref={pageRef}>
           {children}
-          <CornerVisor
+          <CornerAction
             ref={openButton}
             aria-label="Abrir configurações"
             aria-haspopup="dialog"
             onClick={show}
           >
             <GearIcon />
-          </CornerVisor>
+          </CornerAction>
         </div>
       </PageClip>
 
@@ -80,14 +80,14 @@ const SettingsScreen = ({ children }: PropsWithChildren) => {
           onKeyDown={closeOnEscape}
         >
           <Logo light />
-          <CornerVisor
+          <CornerAction
             ref={closeButton}
             aria-label="Fechar configurações"
             onClick={() => setOpen(false)}
             light
           >
             <CloseIcon />
-          </CornerVisor>
+          </CornerAction>
           <ScrollArea ref={scrollRef}>
             <Content>
               {wasOpened && <EffectPreview {...settings} />}
