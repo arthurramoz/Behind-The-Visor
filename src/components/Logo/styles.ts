@@ -1,6 +1,6 @@
 import styled from 'styled-components';
 
-export const Container = styled.div`
+export const Container = styled.div<{ $light?: boolean }>`
   position: absolute;
   z-index: 1;
   top: clamp(1rem, 2.6vw, 2rem);
@@ -8,7 +8,8 @@ export const Container = styled.div`
   display: flex;
   align-items: center;
   gap: 0.6rem;
-  color: ${({ theme }) => theme.colors.navy};
+  color: ${({ theme, $light }) =>
+    $light ? theme.colors.white : theme.colors.navy};
   font-family: ${({ theme }) => theme.fonts.display};
   font-size: 1.375rem;
   line-height: 1;

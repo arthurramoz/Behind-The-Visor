@@ -4,6 +4,7 @@ import { PropsWithChildren } from 'react';
 import { ThemeProvider } from 'styled-components';
 
 import StyledComponentsRegistry from '@/libs/registry';
+import { SettingsProvider } from '@/hooks/useSettings';
 import { GlobalStyle } from '@/styles/global';
 import { theme } from '@/styles/theme';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -23,7 +24,7 @@ const Providers = ({ children }: PropsWithChildren) => {
       <ThemeProvider theme={theme}>
         <QueryClientProvider client={queryClient}>
           <GlobalStyle />
-          {children}
+          <SettingsProvider>{children}</SettingsProvider>
         </QueryClientProvider>
       </ThemeProvider>
     </StyledComponentsRegistry>

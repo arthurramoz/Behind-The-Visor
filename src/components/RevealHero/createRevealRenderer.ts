@@ -6,11 +6,12 @@ export interface RevealFrame {
   trail: Float32Array;
   time: number;
   wobble: number;
+  palette: RevealPalette;
 }
 
 export interface RevealPalette {
   /** Cor atrás da segunda foto, em hexadecimal. */
-  background: string;
+  signal: string;
   /** Cor do nome dentro da mancha, em hexadecimal. */
   ink: string;
 }
@@ -59,7 +60,6 @@ export const createRevealRenderer = (
   canvas: HTMLCanvasElement,
   image: HTMLImageElement,
   points: number,
-  palette: RevealPalette,
 ): RevealRenderer | null => {
   const gl = canvas.getContext('webgl', {
     alpha: true,
@@ -101,8 +101,8 @@ export const createRevealRenderer = (
 
   gl.uniform1i(uniform('u_image'), 0);
   gl.uniform1i(uniform('u_words'), 1);
-  gl.uniform3fv(uniform('u_background'), toRgb(palette.background));
-  gl.uniform3fv(uniform('u_ink'), toRgb(palette.ink));
+  const background = uniform('u_background');
+  const ink = uniform('u_ink');
   const photoArea = uniform('u_photo');
   let photo: PhotoBox = { left: 0, top: 0, width: 1, height: 1 };
 
@@ -135,6 +135,8 @@ export const createRevealRenderer = (
         Math.ceil((area.bottom - area.top) * scale) + 1,
       );
       gl.uniform3fv(trail, frame.trail);
+      gl.uniform3fv(background, toRgb(frame.palette.signal));
+      gl.uniform3fv(ink, toRgb(frame.palette.ink));
       gl.uniform1f(time, frame.time);
       gl.uniform1f(wobble, frame.wobble);
       gl.drawArrays(gl.TRIANGLES, 0, 3);

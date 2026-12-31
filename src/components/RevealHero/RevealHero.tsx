@@ -1,5 +1,7 @@
 'use client';
 
+import { useTheme } from 'styled-components';
+import { useSettings } from '@/hooks/useSettings';
 import { photoLoader, photoSizes } from './photoSources';
 import { Photo, RevealCanvas, Stage, Title } from './styles';
 import { useRevealEffect } from './useRevealEffect';
@@ -15,11 +17,15 @@ interface RevealHeroProps {
 }
 
 const RevealHero = ({ title, baseSrc, revealSrc, alt }: RevealHeroProps) => {
-  const { stageRef, photoRef, wordsRef, canvasRef } =
-    useRevealEffect(revealSrc);
+  const { palettes } = useTheme();
+  const { settings } = useSettings();
+  const { stageRef, photoRef, wordsRef, canvasRef } = useRevealEffect(
+    revealSrc,
+    settings,
+  );
 
   return (
-    <Stage ref={stageRef}>
+    <Stage ref={stageRef} $background={palettes[settings.palette].sky}>
       <Title ref={wordsRef} aria-label={title.join(' ')}>
         {title.map(word => (
           <span key={word}>{word}</span>

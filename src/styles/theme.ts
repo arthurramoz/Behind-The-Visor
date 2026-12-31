@@ -4,6 +4,7 @@ export const theme = {
     sky: '#8FC6EB', // fundo do piloto
     signal: '#FF5A26', // laranja de aviação, fundo do capacete
     navy: '#12203A', // azul do uniforme, para textos e logo
+    navyLight: '#6C7F9E', // contornos sobre o azul do uniforme
 
     // Brand / Cores Principais (Genéricas e Customizáveis)
     primary: '#FA6A10',
@@ -49,6 +50,15 @@ export const theme = {
     textblack: '#0B0B0C',
     inputSearch: '#747373',
     placeholderSearch: '#A2A2A2',
+  },
+  /** sky: atrás do piloto. signal: dentro da mancha. ink: nome dentro da mancha. */
+  palettes: {
+    sky: { sky: '#8FC6EB', signal: '#FF5A26', ink: '#FFFFFF' },
+    sunset: { sky: '#FFB27A', signal: '#0B6E78', ink: '#FFFFFF' },
+    runway: { sky: '#D3D8DC', signal: '#FFC21A', ink: '#12203A' },
+  },
+  breakpoints: {
+    phone: '640px',
   },
   fonts: {
     display: "var(--font-display), 'Arial Narrow', sans-serif",

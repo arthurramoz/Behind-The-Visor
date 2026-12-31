@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import styled from 'styled-components';
 
-export const Stage = styled.section`
+export const Stage = styled.section<{ $background: string }>`
   /* Largura da foto: cobre a tela e, no celular, mostra os ombros sem cortar o capacete. */
   --photo-width: max(100vw, min(177.78svh, 230vw));
   --photo-height: calc(var(--photo-width) * 0.5625);
@@ -10,7 +10,8 @@ export const Stage = styled.section`
   position: relative;
   height: 100svh;
   overflow: clip;
-  background: ${({ theme }) => theme.colors.sky};
+  background: ${({ $background }) => $background};
+  transition: background-color 0.4s ease-out;
   touch-action: pan-y pinch-zoom;
   user-select: none;
 `;
