@@ -1,5 +1,16 @@
 import Image from 'next/image';
-import styled from 'styled-components';
+import styled, { createGlobalStyle } from 'styled-components';
+
+/** A página cabe em uma tela: nada rola, e a sobra embaixo continua a cor do uniforme. */
+export const SingleScreen = createGlobalStyle`
+  html {
+    overscroll-behavior: none;
+  }
+
+  body {
+    background: ${({ theme }) => theme.colors.navy};
+  }
+`;
 
 export const Stage = styled.section<{ $background: string }>`
   /* Largura da foto: cobre a tela e, no celular, mostra os ombros sem cortar o capacete. */
@@ -12,7 +23,8 @@ export const Stage = styled.section<{ $background: string }>`
   overflow: clip;
   background: ${({ $background }) => $background};
   transition: background-color 0.4s ease-out;
-  touch-action: pan-y pinch-zoom;
+  /* O dedo move a mancha em qualquer direção; a pinça ainda amplia a tela. */
+  touch-action: pinch-zoom;
   user-select: none;
 `;
 

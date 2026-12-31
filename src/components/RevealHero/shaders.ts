@@ -6,12 +6,16 @@ void main() {
   gl_Position = vec4(a_position, 0.0, 1.0);
 }`;
 
+/** Lado da tabela de números sorteados que ondula a borda. Precisa ser potência de 2. */
+export const NOISE_SIZE = 64;
+
 /** Une os círculos do rastro em uma mancha só. Dentro dela: cor de fundo, nome e a segunda foto. */
 export const buildFragmentShader = (points: number) => `
 precision highp float;
 varying vec2 v_uv;
 uniform sampler2D u_image;
 uniform sampler2D u_words;
+uniform sampler2D u_noise;
 uniform vec4 u_photo;
 uniform vec3 u_background;
 uniform vec3 u_ink;
@@ -20,10 +24,8 @@ uniform float u_time;
 uniform float u_wobble;
 uniform vec3 u_trail[${points}];
 
-float hash(vec2 p) {
-  p = fract(p * vec2(123.34, 456.21));
-  p += dot(p, p + 45.32);
-  return fract(p.x * p.y);
+float random(vec2 cell) {
+  return texture2D(u_noise, (cell + 0.5) / ${NOISE_SIZE}.0).r;
 }
 
 float noise(vec2 p) {
@@ -31,8 +33,8 @@ float noise(vec2 p) {
   vec2 f = fract(p);
   f = f * f * (3.0 - 2.0 * f);
   return mix(
-    mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
-    mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x),
+    mix(random(i), random(i + vec2(1.0, 0.0)), f.x),
+    mix(random(i + vec2(0.0, 1.0)), random(i + vec2(1.0, 1.0)), f.x),
     f.y
   );
 }

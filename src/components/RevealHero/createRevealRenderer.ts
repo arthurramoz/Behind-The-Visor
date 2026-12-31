@@ -1,4 +1,4 @@
-import { buildFragmentShader, vertexShader } from './shaders';
+import { buildFragmentShader, NOISE_SIZE, vertexShader } from './shaders';
 import { PhotoBox, trailBounds } from './trail';
 
 export interface RevealFrame {
@@ -55,6 +55,30 @@ const uploadTexture = (
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
 };
 
+/**
+ * Números sorteados aqui e só lidos na placa de vídeo. Calculados lá, cada celular
+ * arredonda de um jeito e a borda da mancha quebra em quadrados.
+ */
+const createNoiseTexture = (gl: WebGLRenderingContext, unit: number) => {
+  const texture = createTexture(gl, unit);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+  gl.texImage2D(
+    gl.TEXTURE_2D,
+    0,
+    gl.LUMINANCE,
+    NOISE_SIZE,
+    NOISE_SIZE,
+    0,
+    gl.LUMINANCE,
+    gl.UNSIGNED_BYTE,
+    Uint8Array.from({ length: NOISE_SIZE ** 2 }, () => Math.random() * 256),
+  );
+  return texture;
+};
+
 /** Devolve null quando o navegador não tem WebGL: a tela fica só com a primeira foto. */
 export const createRevealRenderer = (
   canvas: HTMLCanvasElement,
@@ -91,6 +115,7 @@ export const createRevealRenderer = (
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
   const photoTexture = createTexture(gl, 0);
   const wordsTexture = createTexture(gl, 1);
+  const noiseTexture = createNoiseTexture(gl, 2);
   uploadTexture(gl, 0, image);
 
   const uniform = (name: string) => gl.getUniformLocation(program, name);
@@ -101,6 +126,7 @@ export const createRevealRenderer = (
 
   gl.uniform1i(uniform('u_image'), 0);
   gl.uniform1i(uniform('u_words'), 1);
+  gl.uniform1i(uniform('u_noise'), 2);
   const background = uniform('u_background');
   const ink = uniform('u_ink');
   const photoArea = uniform('u_photo');
@@ -144,6 +170,7 @@ export const createRevealRenderer = (
     destroy: () => {
       gl.deleteTexture(photoTexture);
       gl.deleteTexture(wordsTexture);
+      gl.deleteTexture(noiseTexture);
       gl.deleteBuffer(buffer);
       gl.deleteProgram(program);
       gl.deleteShader(vertex);
