@@ -89,4 +89,36 @@ describe('SettingsScreen', () => {
     ).toBe(true);
     expect(loadSettings().size).toBe('large');
   });
+
+  describe('bola dos cenários', () => {
+    const blobOf = (name: string) => {
+      const card = screen.getByRole('radio', { name }).closest('label');
+      return {
+        card: card as HTMLElement,
+        place: () => card?.querySelector('circle')?.getAttribute('cx'),
+      };
+    };
+
+    it('não segue o mouse', () => {
+      renderScreen();
+      openScreen();
+      const { card, place } = blobOf('Céu');
+      const before = place();
+
+      fireEvent.pointerMove(card, { clientX: 300, clientY: 200 });
+
+      expect(before).toBeTruthy();
+      expect(place()).toBe(before);
+    });
+
+    it('anda sozinha', async () => {
+      vi.stubGlobal('matchMedia', () => ({ matches: false }));
+      renderScreen();
+      openScreen();
+      const { place } = blobOf('Céu');
+      const before = place();
+
+      await waitFor(() => expect(place()).not.toBe(before));
+    });
+  });
 });

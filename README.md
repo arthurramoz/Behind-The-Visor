@@ -26,7 +26,7 @@ I built it to practice WebGL, motion and image performance in a real, published 
 - **A shape that never sits still**: it shrinks away when the pointer rests, then drifts across the screen until the pointer moves again
 - **The real Interlagos circuit behind the pilot**: its asphalt outline is drawn in a loop, braking into the corners and speeding up on the straights while the trail fades. It is always a close shade of the color behind it, in every palette and inside the shape
 - **Title that changes color** only where the shape passes over it
-- **Settings as scenes**: the screen pours down in liquid layers and shows one panel per palette. The chosen one grows, pushes the others aside and previews every choice
+- **Settings as scenes**: the screen pours down in liquid layers and shows one panel per palette. The chosen one grows, pushes the others aside and previews every choice with a shape that moves on its own
 - **Rounded buttons** that the same fluid shape fills on hover
 - **Three palettes**, three reveal sizes and two trail lengths, saved in the browser
 - **Responsive layout** for phones, tablets and wide screens
@@ -100,6 +100,7 @@ src/
 │   ├── RaceTrack/   Interlagos outline, lap timing and drawing
 │   ├── RevealHero/  WebGL renderer, shaders, trail and pointer events
 │   ├── Settings/    Color scenes, live preview and motion
+│   ├── Signature/   Author link
 │   └── FluidButton/ Rounded button with the fluid fill
 ├── data/          Track outline
 ├── hooks/         Settings state
