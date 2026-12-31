@@ -1,47 +1,54 @@
-import styled from 'styled-components';
+import styled, { css } from 'styled-components';
+import { Face, Fill, VisorRoot } from '@/components/Visor/styles';
 
 export const PageClip = styled.div`
   overflow: clip;
 `;
 
-export const CornerButton = styled.button<{ $light?: boolean }>`
+export const CornerButton = styled.button<{ $ring: string }>`
   position: absolute;
   z-index: 2;
-  top: clamp(1rem, 2.6vw, 2rem);
+  top: clamp(0.75rem, 2.2vw, 1.75rem);
   right: clamp(1rem, 2.6vw, 3rem);
-  display: grid;
-  place-items: center;
-  width: 3rem;
-  height: 3rem;
   border: 0;
-  border-radius: 0.75rem;
   outline: none;
-  background: ${({ theme, $light }) =>
-    $light ? theme.colors.white : theme.colors.navy};
-  color: ${({ theme, $light }) =>
-    $light ? theme.colors.navy : theme.colors.white};
+  background: none;
 
   svg {
-    width: 1.625rem;
-    height: 1.625rem;
+    width: 1.75rem;
+    height: 1.75rem;
+    transition: transform 0.7s cubic-bezier(0.3, 2.2, 0.4, 1);
   }
 
-  &:focus-visible {
-    box-shadow: 0 0 0 3px
-        ${({ theme, $light }) =>
-          $light ? theme.colors.navy : theme.colors.white},
-      0 0 0 6px ${({ theme }) => theme.colors.signal};
+  @media (hover: hover) {
+    &:hover svg {
+      transform: rotate(180deg) scale(1.25);
+    }
+  }
+
+  &:focus-visible ${VisorRoot} {
+    --ring: ${({ $ring }) => $ring};
   }
 `;
 
-export const Panel = styled.div`
+const layer = css`
   position: fixed;
-  z-index: 10;
   inset: 0;
   overflow: clip;
+  visibility: hidden;
+`;
+
+export const Curtain = styled.div<{ $color: string }>`
+  ${layer}
+  z-index: 10;
+  background: ${({ $color }) => $color};
+`;
+
+export const Panel = styled.div`
+  ${layer}
+  z-index: 11;
   background: ${({ theme }) => theme.colors.navy};
   color: ${({ theme }) => theme.colors.white};
-  visibility: hidden;
 `;
 
 export const ScrollArea = styled.div`
@@ -73,6 +80,7 @@ export const PreviewFrame = styled.div`
   aspect-ratio: 4 / 5;
   max-height: calc(100svh - 8.5rem);
   overflow: clip;
+  border-radius: 50% 50% 24% 24% / 40% 40% 16% 16%;
 
   @media (max-height: 640px) {
     position: sticky;
@@ -96,7 +104,7 @@ export const PreviewFrame = styled.div`
 
   @media (max-width: ${({ theme }) => theme.breakpoints.phone}) {
     aspect-ratio: auto;
-    height: 26svh;
+    height: 28svh;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -109,35 +117,61 @@ export const PreviewFrame = styled.div`
 
 export const Form = styled.div`
   display: grid;
-  gap: clamp(1.1rem, 2.8svh, 1.9rem);
+  gap: clamp(1rem, 2.8svh, 1.9rem);
+`;
 
-  h2 {
-    font-family: ${({ theme }) => theme.fonts.display};
-    font-size: clamp(2.75rem, 5.6vw, 5.5rem);
-    font-weight: 900;
-    line-height: 1;
+export const Heading = styled.h2`
+  font-family: ${({ theme }) => theme.fonts.stencil};
+  font-size: clamp(2.5rem, 6.9vw, 6.75rem);
+  font-weight: 400;
+  line-height: 1.1;
+  white-space: nowrap;
+
+  @media (max-width: ${({ theme }) => theme.breakpoints.phone}) {
+    font-size: 13.2vw;
+  }
+`;
+
+export const Letter = styled.span`
+  display: inline-block;
+  cursor: default;
+
+  span {
+    display: inline-block;
   }
 `;
 
 export const Group = styled.fieldset`
   min-width: 0;
   border: 0;
+`;
 
-  legend {
-    margin-bottom: 0.6rem;
-    font-size: 1.0625rem;
-  }
+export const Legend = styled.legend<{ $color: string }>`
+  margin-bottom: 0.6rem;
+  font-family: ${({ theme }) => theme.fonts.stencil};
+  font-size: 1.375rem;
+  line-height: 1.2;
+  color: ${({ $color }) => $color};
+  transition: color 0.35s ease-out;
 `;
 
 export const Choices = styled.div`
   display: flex;
   flex-wrap: wrap;
-  gap: 0.6rem;
+  gap: 0.75rem 0.9rem;
+
+  @media (max-width: ${({ theme }) => theme.breakpoints.tablet}) {
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+  }
 `;
 
 export const Choice = styled.label`
   position: relative;
   cursor: pointer;
+  font-family: ${({ theme }) => theme.fonts.stencil};
+  font-size: clamp(1.375rem, 1.9vw, 1.75rem);
+  line-height: 1;
 
   input {
     position: absolute;
@@ -146,43 +180,41 @@ export const Choice = styled.label`
     cursor: pointer;
   }
 
-  span {
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-    min-height: 3rem;
-    padding: 0 1.1rem;
-    border-radius: 0.75rem;
-    box-shadow: inset 0 0 0 2px ${({ theme }) => theme.colors.navyLight};
-    font-family: ${({ theme }) => theme.fonts.display};
-    font-size: 1.375rem;
-    line-height: 1;
+  ${VisorRoot} {
+    --visor-height: clamp(3.25rem, 7.4svh, 4.5rem);
   }
 
-  input:checked + span {
-    background: ${({ theme }) => theme.colors.sky};
-    box-shadow: none;
-    color: ${({ theme }) => theme.colors.navy};
+  ${Face}, ${Fill} {
+    padding: 0 clamp(1.25rem, 2.2vw, 2.25rem);
   }
 
-  input:focus-visible + span {
-    box-shadow: 0 0 0 3px ${({ theme }) => theme.colors.navy},
-      0 0 0 6px ${({ theme }) => theme.colors.signal};
+  @media (max-width: ${({ theme }) => theme.breakpoints.tablet}) {
+    flex: 1 1 auto;
+    font-size: 1.25rem;
+
+    ${VisorRoot} {
+      --visor-height: 4.5rem;
+    }
+
+    ${Face}, ${Fill} {
+      flex-direction: column;
+      gap: 0.1rem;
+      padding: 0 0.75rem;
+    }
+  }
+
+  input:focus-visible + ${VisorRoot} {
+    --ring: ${({ theme }) => theme.colors.white};
   }
 `;
 
-export const Swatch = styled.i<{ $colors: { sky: string; signal: string } }>`
-  width: 1.5rem;
+export const Glyph = styled.svg<{ $width: number }>`
+  flex: none;
+  width: ${({ $width }) => $width}rem;
   height: 1.5rem;
-  border: 2px solid ${({ theme }) => theme.colors.white};
-  border-radius: 50%;
-  background: linear-gradient(
-    90deg,
-    ${({ $colors }) => `${$colors.sky} 50%, ${$colors.signal} 50%`}
-  );
+  fill: var(--glyph);
 `;
 
 export const Note = styled.p`
   font-size: 1rem;
-  color: ${({ theme }) => theme.colors.sky};
 `;

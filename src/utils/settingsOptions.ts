@@ -4,7 +4,6 @@ export const defaultSettings: Settings = {
   palette: 'sky',
   size: 'medium',
   trail: 'medium',
-  motion: 'full',
 };
 
 type Options = {
@@ -37,13 +36,6 @@ export const settingsOptions: Options = {
       { value: 'short', label: 'Curto' },
       { value: 'medium', label: 'Médio' },
       { value: 'long', label: 'Longo' },
-    ],
-  },
-  motion: {
-    label: 'Animações',
-    choices: [
-      { value: 'full', label: 'Ligadas' },
-      { value: 'reduced', label: 'Reduzidas' },
     ],
   },
 };

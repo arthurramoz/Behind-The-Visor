@@ -3,6 +3,7 @@ import gsap from 'gsap';
 import { useEffect, useRef } from 'react';
 import { useTheme } from 'styled-components';
 import type { Settings } from '@/types/settings';
+import { prefersCalm } from '@/utils/prefersCalm';
 import { revealConfig } from './config';
 import { createRevealRenderer } from './createRevealRenderer';
 import { drawWords } from './drawWords';
@@ -48,7 +49,6 @@ export const useRevealEffect = (revealSrc: string, settings: Settings) => {
       const start = (image: HTMLImageElement) => {
         const { trailPoints, trailSpeed, tailScale, followDuration } =
           revealConfig;
-        const isCalm = () => chosen.current.motion === 'reduced';
         const chosenRadius = () => revealConfig.radius[chosen.current.size];
         const renderer = createRevealRenderer(canvas, image, trailPoints);
         if (!renderer) return;
@@ -85,11 +85,13 @@ export const useRevealEffect = (revealSrc: string, settings: Settings) => {
         const render = (time: number, deltaMs: number) => {
           if (head.radius < 0.001 && !needsDraw) return;
           const { trail: length, palette } = chosen.current;
-          const ease = isCalm() ? 1 : trailEase(trailSpeed[length], deltaMs);
+          const ease = prefersCalm()
+            ? 1
+            : trailEase(trailSpeed[length], deltaMs);
           advanceTrail(trail, head, ease, tailScale);
           renderer.draw({
             trail,
-            time: isCalm() ? 0 : time,
+            time: prefersCalm() ? 0 : time,
             wobble: revealConfig.wobble,
             palette: palettes[palette],
           });
@@ -97,7 +99,7 @@ export const useRevealEffect = (revealSrc: string, settings: Settings) => {
         };
         gsap.ticker.add(render);
 
-        const intro = gsap.timeline({ paused: isCalm(), delay: 0.6 });
+        const intro = gsap.timeline({ paused: prefersCalm(), delay: 0.6 });
         intro
           .to(head, {
             radius: chosenRadius(),
@@ -135,14 +137,14 @@ export const useRevealEffect = (revealSrc: string, settings: Settings) => {
             }
             gsap.to(head, {
               radius: chosenRadius(),
-              duration: isCalm() ? 0 : 0.5,
+              duration: prefersCalm() ? 0 : 0.5,
               ease: 'power2.out',
             });
           }
           gsap.to(head, {
             x,
             y,
-            duration: isCalm() ? 0 : followDuration,
+            duration: prefersCalm() ? 0 : followDuration,
             ease: 'power3.out',
             overwrite: 'auto',
           });
@@ -152,7 +154,7 @@ export const useRevealEffect = (revealSrc: string, settings: Settings) => {
           visible = false;
           gsap.to(head, {
             radius: 0,
-            duration: isCalm() ? 0 : 0.6,
+            duration: prefersCalm() ? 0 : 0.6,
             ease: 'power2.inOut',
             overwrite: 'auto',
           });

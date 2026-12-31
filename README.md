@@ -22,7 +22,8 @@ I built it to practice WebGL, motion and image performance in a real, published 
 
 - **Fluid reveal** with an organic edge and a trail, for mouse and touch
 - **Title that changes color** only where the shape passes over it
-- **Settings screen** that slides down with a curved edge and previews each choice
+- **Settings screen** that pours down in three liquid layers and previews each choice
+- **Visor-shaped buttons** that the same fluid shape fills on hover and on selection
 - **Three palettes**, three reveal sizes and three trail lengths, saved in the browser
 - **Responsive layout** for phones, tablets and wide screens
 
@@ -50,7 +51,7 @@ Each photo comes in five sizes, from 960 to 3840 pixels wide, and the browser do
 
 ## Accessibility
 
-- Follows the system setting for reduced motion, which can also be changed on the settings screen
+- Follows the system setting for reduced motion
 - Settings work with the keyboard: `Esc` closes the screen and focus returns to the button that opened it
 - Visible keyboard focus, and the page behind the settings is hidden from screen readers
 - Without WebGL, the page still shows the pilot and the title
@@ -93,7 +94,8 @@ src/
 ├── components/
 │   ├── Logo/        Brand
 │   ├── RevealHero/  WebGL renderer, shaders, trail and pointer events
-│   └── Settings/    Settings screen, live preview and its motion
+│   ├── Settings/    Settings screen, live preview and its motion
+│   └── Visor/       Visor-shaped button with the fluid fill
 ├── hooks/         Settings state
 ├── services/      Saves and validates the settings
 ├── styles/        Theme and global styles

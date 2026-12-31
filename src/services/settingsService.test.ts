@@ -21,7 +21,7 @@ describe('settingsService', () => {
   it('ignora só a opção que não existe mais', () => {
     localStorage.setItem(
       localStorageKeys.settings,
-      JSON.stringify({ palette: 'antiga', trail: 'long' }),
+      JSON.stringify({ palette: 'antiga', trail: 'long', motion: 'reduced' }),
     );
 
     expect(loadSettings()).toEqual({ ...defaultSettings, trail: 'long' });

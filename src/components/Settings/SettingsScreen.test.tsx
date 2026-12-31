@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { ThemeProvider } from 'styled-components';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SettingsProvider } from '@/hooks/useSettings';
 import { loadSettings, saveSettings } from '@/services/settingsService';
 import { theme } from '@/styles/theme';
@@ -24,7 +24,11 @@ const openScreen = () => {
 };
 
 describe('SettingsScreen', () => {
-  beforeEach(() => saveSettings({ ...defaultSettings, motion: 'reduced' }));
+  beforeEach(() => {
+    saveSettings(defaultSettings);
+    vi.stubGlobal('matchMedia', () => ({ matches: true }));
+  });
+  afterEach(() => vi.unstubAllGlobals());
 
   it('abre pela engrenagem e leva o foco para o botão de fechar', () => {
     renderScreen();

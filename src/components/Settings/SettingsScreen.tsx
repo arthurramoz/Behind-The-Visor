@@ -7,22 +7,25 @@ import {
   useRef,
   useState,
 } from 'react';
+import { useTheme } from 'styled-components';
 import Logo from '@/components/Logo/Logo';
 import { useSettings } from '@/hooks/useSettings';
 import type { SettingName } from '@/types/settings';
 import { settingsOptions } from '@/utils/settingsOptions';
+import CornerVisor from './CornerVisor';
 import EffectPreview from './EffectPreview';
 import { CloseIcon, GearIcon } from './icons';
 import OptionGroup from './OptionGroup';
 import {
   Content,
-  CornerButton,
+  Curtain,
   Form,
   Note,
   PageClip,
   Panel,
   ScrollArea,
 } from './styles';
+import TitleLetters from './TitleLetters';
 import { usePanelMotion } from './usePanelMotion';
 
 const names = Object.keys(settingsOptions) as SettingName[];
@@ -33,10 +36,9 @@ const SettingsScreen = ({ children }: PropsWithChildren) => {
   const [wasOpened, setWasOpened] = useState(false);
   const openButton = useRef<HTMLButtonElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
-  const { pageRef, panelRef, scrollRef } = usePanelMotion(
-    open,
-    settings.motion === 'reduced',
-  );
+  const { pageRef, curtainsRef, scrollRef } = usePanelMotion(open);
+  const { palettes } = useTheme();
+  const { signal, sky } = palettes[settings.palette];
 
   useEffect(() => {
     if (!wasOpened) return;
@@ -57,50 +59,55 @@ const SettingsScreen = ({ children }: PropsWithChildren) => {
       <PageClip>
         <div ref={pageRef}>
           {children}
-          <CornerButton
+          <CornerVisor
             ref={openButton}
-            type="button"
             aria-label="Abrir configurações"
             aria-haspopup="dialog"
             onClick={show}
           >
             <GearIcon />
-          </CornerButton>
+          </CornerVisor>
         </div>
       </PageClip>
 
-      <Panel
-        ref={panelRef}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="settings-title"
-        onKeyDown={closeOnEscape}
-      >
-        <Logo light />
-        <CornerButton
-          ref={closeButton}
-          type="button"
-          aria-label="Fechar configurações"
-          onClick={() => setOpen(false)}
-          $light
+      <div ref={curtainsRef}>
+        <Curtain $color={signal} />
+        <Curtain $color={sky} />
+        <Panel
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="settings-title"
+          onKeyDown={closeOnEscape}
         >
-          <CloseIcon />
-        </CornerButton>
-        <ScrollArea ref={scrollRef}>
-          <Content>
-            {wasOpened && <EffectPreview {...settings} />}
-            <Form>
-              <h2 id="settings-title" data-rise>
-                Configurações
-              </h2>
-              {names.map(name => (
-                <OptionGroup key={name} name={name} />
-              ))}
-              <Note data-rise>Suas escolhas ficam salvas neste navegador.</Note>
-            </Form>
-          </Content>
-        </ScrollArea>
-      </Panel>
+          <Logo light />
+          <CornerVisor
+            ref={closeButton}
+            aria-label="Fechar configurações"
+            onClick={() => setOpen(false)}
+            light
+          >
+            <CloseIcon />
+          </CornerVisor>
+          <ScrollArea ref={scrollRef}>
+            <Content>
+              {wasOpened && <EffectPreview {...settings} />}
+              <Form>
+                <TitleLetters
+                  id="settings-title"
+                  text="Configurações"
+                  color={signal}
+                />
+                {names.map(name => (
+                  <OptionGroup key={name} name={name} />
+                ))}
+                <Note data-pop>
+                  Suas escolhas ficam salvas neste navegador.
+                </Note>
+              </Form>
+            </Content>
+          </ScrollArea>
+        </Panel>
+      </div>
     </>
   );
 };
