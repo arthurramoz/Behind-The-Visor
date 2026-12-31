@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="1 -1 62 66">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="1 1 62 62">
   <clipPath id="visor"><path d="M6.5 23C14 20 23 19 32 19s18 1 25.5 4c1 7-.2 14-3.5 19.5C47.5 45 40 46 32 46s-15.5-1-22-3.5C6.7 37 5.5 30 6.5 23Z"/></clipPath>
-  <path fill="#12203a" stroke="#fff" stroke-width="3" d="M32 2C14 2 4 15 4 32c0 11 3 19 8 25 3 3 7 5 11 5h18c4 0 8-2 11-5 5-6 8-14 8-25C60 15 50 2 32 2Z"/>
+  <path fill="#12203a" d="M32 2C14 2 4 15 4 32c0 11 3 19 8 25 3 3 7 5 11 5h18c4 0 8-2 11-5 5-6 8-14 8-25C60 15 50 2 32 2Z"/>
   <g clip-path="url(#visor)">
     <path fill="#8fc6eb" d="M0 0h64v64H0z"/>
     <circle cx="23" cy="32.5" r="5.5" fill="#12203a"/>
