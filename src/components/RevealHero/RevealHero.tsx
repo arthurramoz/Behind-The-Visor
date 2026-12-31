@@ -1,10 +1,11 @@
 'use client';
 
+import { photoLoader, photoSizes } from './photoSources';
 import { Photo, RevealCanvas, Stage } from './styles';
 import { useRevealEffect } from './useRevealEffect';
 
 interface RevealHeroProps {
-  /** Foto que aparece primeiro. */
+  /** Foto que aparece primeiro, sem a largura e a extensão: /images/rosto. */
   baseSrc: string;
   /** Foto revelada pela mancha. Precisa ter o mesmo enquadramento da primeira. */
   revealSrc: string;
@@ -19,11 +20,12 @@ const RevealHero = ({ baseSrc, revealSrc, alt }: RevealHeroProps) => {
       <Photo
         src={baseSrc}
         alt={alt}
-        width={1344}
-        height={756}
+        width={3840}
+        height={2160}
+        loader={photoLoader}
+        sizes={photoSizes}
         draggable={false}
         priority
-        unoptimized
       />
       <RevealCanvas ref={canvasRef} aria-hidden="true" />
     </Stage>

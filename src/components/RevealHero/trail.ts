@@ -33,6 +33,24 @@ export const gatherTrail = (trail: Float32Array, head: TrailHead) => {
   }
 };
 
+/** Retângulo em volta da mancha, para a placa de vídeo só desenhar ali. */
+export const trailBounds = (trail: Float32Array, margin: number) => {
+  const bounds = {
+    left: Infinity,
+    top: Infinity,
+    right: -Infinity,
+    bottom: -Infinity,
+  };
+  for (let i = 0; i < trail.length; i += 3) {
+    const reach = trail[i + 2] + margin;
+    bounds.left = Math.min(bounds.left, trail[i] - reach);
+    bounds.right = Math.max(bounds.right, trail[i] + reach);
+    bounds.top = Math.min(bounds.top, trail[i + 1] - reach);
+    bounds.bottom = Math.max(bounds.bottom, trail[i + 1] + reach);
+  }
+  return bounds;
+};
+
 /** Move o rastro: cada ponto segue o anterior e fica menor até a cauda. */
 export const advanceTrail = (
   trail: Float32Array,

@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { advanceTrail, gatherTrail, toPhotoPoint, trailEase } from './trail';
+import {
+  advanceTrail,
+  gatherTrail,
+  toPhotoPoint,
+  trailBounds,
+  trailEase,
+} from './trail';
 
 const head = { x: 1, y: 0.5, radius: 0.2 };
 
@@ -40,6 +46,18 @@ describe('advanceTrail', () => {
 
     expect(trail[2]).toBeCloseTo(0.2);
     expect(trail[8]).toBeCloseTo(0.06);
+  });
+});
+
+describe('trailBounds', () => {
+  it('cobre a mancha inteira, sem cortar a borda', () => {
+    const trail = new Float32Array([1, 0.5, 0.2, 0.4, 0.6, 0.1]);
+    const bounds = trailBounds(trail, 0.05);
+
+    expect(bounds.left).toBeCloseTo(0.25);
+    expect(bounds.right).toBeCloseTo(1.25);
+    expect(bounds.top).toBeCloseTo(0.25);
+    expect(bounds.bottom).toBeCloseTo(0.75);
   });
 });
 

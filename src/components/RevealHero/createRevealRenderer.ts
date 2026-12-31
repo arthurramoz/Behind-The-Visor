@@ -1,4 +1,5 @@
 import { buildFragmentShader, vertexShader } from './shaders';
+import { trailBounds } from './trail';
 
 export interface RevealFrame {
   /** x, y e raio de cada ponto, em sequência. */
@@ -76,6 +77,17 @@ export const createRevealRenderer = (
       gl.viewport(0, 0, width, height);
     },
     draw: frame => {
+      const scale = canvas.height;
+      const area = trailBounds(frame.trail, frame.wobble + 0.03);
+      gl.disable(gl.SCISSOR_TEST);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.enable(gl.SCISSOR_TEST);
+      gl.scissor(
+        Math.floor(area.left * scale),
+        Math.floor((1 - area.bottom) * scale),
+        Math.ceil((area.right - area.left) * scale) + 1,
+        Math.ceil((area.bottom - area.top) * scale) + 1,
+      );
       gl.uniform3fv(trail, frame.trail);
       gl.uniform1f(time, frame.time);
       gl.uniform1f(wobble, frame.wobble);
