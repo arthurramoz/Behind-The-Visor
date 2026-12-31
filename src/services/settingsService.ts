@@ -20,17 +20,10 @@ const readSaved = (): Partial<Record<SettingName, unknown>> => {
 
 export const loadSettings = (): Settings => {
   const saved = readSaved();
-  const prefersReduced = window.matchMedia?.(
-    '(prefers-reduced-motion: reduce)',
-  ).matches;
-  const initial: Settings = {
-    ...defaultSettings,
-    motion: prefersReduced ? 'reduced' : 'full',
-  };
   const valid = names.filter(name => isValid(name, saved[name]));
 
   return {
-    ...initial,
+    ...defaultSettings,
     ...Object.fromEntries(valid.map(name => [name, saved[name]])),
   };
 };

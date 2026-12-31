@@ -1,83 +1,71 @@
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
 import { useRef } from 'react';
+import { prefersCalm } from '@/utils/prefersCalm';
+import { curtainPath } from './curtainPath';
+import { hideItems, showItems } from './itemsMotion';
 
 gsap.registerPlugin(useGSAP);
 
-const CURVE = 0.09;
-const PAGE_SHIFT = 0.14;
-
-const hiddenItem = 'inset(0% 0% 100% 0%)';
-const shownItem = 'inset(-10% -10% -10% -10%)';
-
-export const usePanelMotion = (open: boolean, calm: boolean) => {
+export const usePanelMotion = (open: boolean) => {
   const pageRef = useRef<HTMLDivElement>(null);
-  const panelRef = useRef<HTMLDivElement>(null);
+  const curtainsRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
-  const progress = useRef({ value: 0 });
+  const curtains = useRef([{ value: 0 }, { value: 0 }, { value: 0 }]);
+  const motion = useRef<gsap.core.Timeline>();
 
   useGSAP(
     () => {
       const page = pageRef.current;
-      const panel = panelRef.current;
-      if (!page || !panel || (!open && progress.current.value === 0)) return;
+      const holder = curtainsRef.current;
+      const first = curtains.current[0];
+      if (!page || !holder || (!open && first.value === 0)) return;
 
-      const items = panel.querySelectorAll('[data-rise]');
+      const layers = Array.from(holder.children) as HTMLElement[];
+      const calm = prefersCalm();
 
       const draw = () => {
-        const { value } = progress.current;
-        const { offsetWidth: width, offsetHeight: height } = panel;
-        const side = value * height;
-        const middle = side + Math.sin(value * Math.PI) * height * CURVE * 2;
-        panel.style.clipPath = `path("M0 0H${width}V${side}Q${
-          width / 2
-        } ${middle} 0 ${side}Z")`;
-        gsap.set(page, { y: value * height * PAGE_SHIFT });
+        const { innerHeight: height } = window;
+        const { value } = first;
+        const width = holder.offsetWidth;
+        layers.forEach((layer, i) => {
+          const progress = curtains.current[i].value;
+          layer.style.clipPath = curtainPath(progress, width, height, i * 1.4);
+        });
+        page.style.transform = `translateY(${value * 40}%) rotate(${
+          value * 7
+        }deg) scale(${1 + value * 0.35})`;
       };
       const finish = () => {
-        panel.style.clipPath = 'none';
-        gsap.set(page, { clearProps: 'transform' });
+        layers.forEach(layer => {
+          layer.style.clipPath = 'none';
+        });
+        page.style.transform = '';
         if (open) return;
-        gsap.set(panel, { visibility: 'hidden' });
+        gsap.set(layers, { visibility: 'hidden' });
         if (scrollRef.current) scrollRef.current.scrollTop = 0;
       };
 
-      gsap.set(panel, { visibility: 'visible' });
-      gsap.to(progress.current, {
-        value: open ? 1 : 0,
-        duration: calm ? 0 : 0.65,
-        delay: open || calm ? 0 : 0.15,
-        ease: open ? 'power3.out' : 'power2.inOut',
-        overwrite: true,
-        onUpdate: draw,
-        onComplete: finish,
-      });
+      motion.current?.kill();
+      gsap.killTweensOf(curtains.current);
+      draw();
+      gsap.set(layers, { visibility: 'visible' });
 
-      if (open) {
-        gsap.fromTo(
-          items,
-          { clipPath: hiddenItem, y: -16 },
-          {
-            clipPath: shownItem,
-            y: 0,
-            duration: calm ? 0 : 0.55,
-            delay: calm ? 0 : 0.25,
-            stagger: calm ? 0 : 0.06,
-            ease: 'power3.out',
-            overwrite: true,
-          },
-        );
-      } else {
-        gsap.to(items, {
-          clipPath: hiddenItem,
-          duration: calm ? 0 : 0.25,
-          ease: 'power2.in',
-          overwrite: true,
+      motion.current = gsap
+        .timeline({ onUpdate: draw, onComplete: finish })
+        .to(curtains.current, {
+          value: open ? 1 : 0,
+          duration: calm ? 0 : 1,
+          delay: open || calm ? 0 : 0.2,
+          ease: 'power3.inOut',
+          stagger: { each: calm ? 0 : 0.13, from: open ? 'start' : 'end' },
         });
-      }
+
+      if (open) showItems(holder, calm);
+      else hideItems(holder, calm);
     },
     { dependencies: [open] },
   );
 
-  return { pageRef, panelRef, scrollRef };
+  return { pageRef, curtainsRef, scrollRef };
 };

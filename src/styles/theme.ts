@@ -4,6 +4,7 @@ export const theme = {
     signal: '#FF5A26',
     navy: '#12203A',
     navyLight: '#6C7F9E',
+    navyDeep: '#0A1428',
 
     primary: '#FA6A10',
     primaryLight: '#FB8840',
@@ -51,9 +52,11 @@ export const theme = {
   },
   breakpoints: {
     phone: '640px',
+    tablet: '960px',
   },
   fonts: {
     display: "var(--font-display), 'Arial Narrow', sans-serif",
+    stencil: "var(--font-stencil), 'Arial Black', sans-serif",
   },
 } as const;
 

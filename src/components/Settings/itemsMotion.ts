@@ -1,0 +1,85 @@
+import gsap from 'gsap';
+
+const find = (holder: HTMLElement) => ({
+  letters: holder.querySelectorAll('[data-letter]'),
+  pops: holder.querySelectorAll('[data-pop]'),
+  swing: holder.querySelectorAll('[data-swing]'),
+});
+
+const resting = { x: 0, y: 0, yPercent: 0, rotation: 0, scale: 1, opacity: 1 };
+
+export const showItems = (holder: HTMLElement, calm: boolean) => {
+  const { letters, pops, swing } = find(holder);
+  if (calm) {
+    [letters, pops, swing].forEach(group => gsap.set(group, resting));
+    return;
+  }
+
+  gsap.fromTo(
+    swing,
+    { yPercent: -140, rotation: -28, scale: 1, opacity: 1 },
+    {
+      ...resting,
+      duration: 1.5,
+      delay: 0.6,
+      ease: 'elastic.out(0.9, 0.6)',
+      overwrite: true,
+    },
+  );
+  gsap.fromTo(
+    letters,
+    {
+      yPercent: -220,
+      rotation: i => (i % 2 ? 70 : -70),
+      scale: 0.3,
+      opacity: 0,
+    },
+    {
+      ...resting,
+      duration: 1.3,
+      delay: 0.7,
+      stagger: 0.04,
+      ease: 'elastic.out(1, 0.5)',
+      overwrite: true,
+    },
+  );
+  gsap.fromTo(
+    pops,
+    { y: 90, rotation: i => (i % 2 ? 30 : -30), scale: 0, opacity: 1 },
+    {
+      ...resting,
+      duration: 1.2,
+      delay: 0.85,
+      stagger: 0.05,
+      ease: 'elastic.out(1, 0.55)',
+      overwrite: true,
+    },
+  );
+};
+
+export const hideItems = (holder: HTMLElement, calm: boolean) => {
+  const { letters, pops, swing } = find(holder);
+  const leaving = { duration: calm ? 0 : 0.3, overwrite: true };
+
+  gsap.to(letters, {
+    ...leaving,
+    yPercent: -160,
+    opacity: 0,
+    rotation: i => (i % 2 ? -40 : 40),
+    stagger: calm ? 0 : 0.012,
+    ease: 'back.in(2)',
+  });
+  gsap.to(pops, {
+    ...leaving,
+    scale: 0,
+    stagger: calm ? 0 : { each: 0.015, from: 'end' },
+    ease: 'back.in(2)',
+  });
+  gsap.to(swing, {
+    ...leaving,
+    duration: calm ? 0 : 0.45,
+    yPercent: -140,
+    rotation: 20,
+    ease: 'power3.in',
+  });
+};
