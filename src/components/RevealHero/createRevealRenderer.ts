@@ -9,7 +9,7 @@ interface Shift {
 }
 
 export interface RevealFrame {
-  trail: Float32Array;
+  stroke: Float32Array;
   time: number;
   wobble: number;
   palette: RevealPalette;
@@ -36,6 +36,8 @@ export interface RevealRenderer {
   draw: (frame: RevealFrame) => void;
   destroy: () => void;
 }
+
+const EDGE_PIXELS = 0.75;
 
 const compile = (gl: WebGLRenderingContext, type: number, source: string) => {
   const shader = gl.createShader(type);
@@ -129,7 +131,8 @@ export const createRevealRenderer = (
   uploadTexture(gl, 0, image);
 
   const uniform = (name: string) => gl.getUniformLocation(program, name);
-  const trail = uniform('u_trail');
+  const stroke = uniform('u_stroke');
+  const edge = uniform('u_edge');
   const time = uniform('u_time');
   const wobble = uniform('u_wobble');
   const tilt = uniform('u_tilt');
@@ -164,12 +167,13 @@ export const createRevealRenderer = (
         photo.width / width,
         photo.height / height,
       );
+      gl.uniform1f(edge, EDGE_PIXELS / photo.height);
       uploadTexture(gl, 1, view.words);
       uploadTexture(gl, 3, view.track);
     },
     draw: frame => {
       const scale = photo.height;
-      const area = trailBounds(frame.trail, frame.wobble + 0.03);
+      const area = trailBounds(frame.stroke, frame.wobble + 0.03);
       gl.disable(gl.SCISSOR_TEST);
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.enable(gl.SCISSOR_TEST);
@@ -179,7 +183,7 @@ export const createRevealRenderer = (
         Math.ceil((area.right - area.left) * scale) + 1,
         Math.ceil((area.bottom - area.top) * scale) + 1,
       );
-      gl.uniform3fv(trail, frame.trail);
+      gl.uniform3fv(stroke, frame.stroke);
       gl.uniform3fv(background, toRgb(frame.palette.signal));
       gl.uniform3fv(ink, toRgb(frame.palette.ink));
       gl.uniform3fv(trackColor, toRgb(frame.palette.trackInBlob));

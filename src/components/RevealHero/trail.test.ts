@@ -31,21 +31,13 @@ describe('trailEase', () => {
 describe('advanceTrail', () => {
   it('leva o rastro até o mouse, com a cauda atrasada', () => {
     const trail = new Float32Array(9);
-    advanceTrail(trail, head, 0.5, 0.3);
+    advanceTrail(trail, head, 0.5);
 
     expect(trail[0]).toBeCloseTo(1);
     expect(trail[3]).toBeGreaterThan(trail[6]);
 
-    for (let i = 0; i < 60; i += 1) advanceTrail(trail, head, 0.5, 0.3);
+    for (let i = 0; i < 60; i += 1) advanceTrail(trail, head, 0.5);
     expect(trail[6]).toBeCloseTo(1);
-  });
-
-  it('diminui os pontos até o tamanho da cauda', () => {
-    const trail = new Float32Array(9);
-    advanceTrail(trail, head, 0.5, 0.3);
-
-    expect(trail[2]).toBeCloseTo(0.2);
-    expect(trail[8]).toBeCloseTo(0.06);
   });
 });
 

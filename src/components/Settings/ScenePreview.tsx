@@ -1,13 +1,14 @@
 import { useId } from 'react';
 import { useTheme } from 'styled-components';
 import { revealConfig } from '@/components/RevealHero/config';
+import { strokeWidth } from '@/components/RevealHero/stroke';
 import type { Settings } from '@/types/settings';
 import { Figure } from './sceneStyles';
 
 const PHOTO = { width: 160, height: 90 };
 const BACKDROP = { x: -160, y: -90, width: 480, height: 270 };
-const TRAIL_POINTS = 32;
-const trailLength = { short: 0.1, medium: 0.26, long: 0.48 };
+const TRAIL_POINTS = 48;
+const trailLength = { short: 0.1, medium: 0.32, long: 0.6 };
 
 export interface Point {
   x: number;
@@ -22,18 +23,17 @@ const ScenePreview = ({ palette, size, trail, head }: ScenePreviewProps) => {
   const theme = useTheme();
   const maskId = useId();
 
+  const radius = revealConfig.radius[size];
+  const length = trailLength[trail];
   const points = Array.from({ length: TRAIL_POINTS }, (_, i) => {
-    const along = i / (TRAIL_POINTS - 1);
-    const distance = along * trailLength[trail] * PHOTO.height;
+    const left = 1 - i / (TRAIL_POINTS - 1);
+    const distance = (1 - left ** 1.5) * length;
     return {
       id: `ponto-${i}`,
-      cx: head.x - distance * 0.86,
-      cy: head.y - distance * 0.5,
-      r:
-        revealConfig.radius[size] *
-        PHOTO.height *
-        (1 - (1 - revealConfig.tailScale) * along),
-      style: { transitionDelay: `${i * 7}ms` },
+      cx: head.x - distance * PHOTO.height * 0.86,
+      cy: head.y - distance * PHOTO.height * 0.5,
+      r: radius * PHOTO.height * strokeWidth(distance, length, radius),
+      style: { transitionDelay: `${i * 5}ms` },
     };
   });
 

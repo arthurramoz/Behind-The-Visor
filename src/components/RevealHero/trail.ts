@@ -51,17 +51,14 @@ export const advanceTrail = (
   trail: Float32Array,
   head: TrailHead,
   ease: number,
-  tailScale: number,
 ) => {
   const last = trail.length / 3 - 1;
   trail[0] = head.x;
   trail[1] = head.y;
-  trail[2] = head.radius;
 
   for (let i = 1; i <= last; i += 1) {
     const at = i * 3;
     trail[at] += (trail[at - 3] - trail[at]) * ease;
     trail[at + 1] += (trail[at - 2] - trail[at + 1]) * ease;
-    trail[at + 2] = head.radius * (1 - (1 - tailScale) * (i / last));
   }
 };

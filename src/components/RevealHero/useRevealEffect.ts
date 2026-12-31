@@ -12,6 +12,7 @@ import { createRevealRenderer } from './createRevealRenderer';
 import { drawWords } from './drawWords';
 import { Gaze, invertMatrix, parallaxConfig, tiltMatrix } from './parallax';
 import { photoSizes, photoSrcSet } from './photoSources';
+import { calmWobble, shapeStroke } from './stroke';
 import { advanceTrail, toPhotoPoint, trailEase } from './trail';
 import { useParallax } from './useParallax';
 
@@ -52,9 +53,10 @@ export const useRevealEffect = (revealSrc: string, settings: Settings) => {
       let stop: (() => void) | undefined;
 
       const start = (image: HTMLImageElement) => {
-        const { trailPoints, trailSpeed, tailScale } = revealConfig;
+        const { strokePoints, trailSpeed } = revealConfig;
         const { wordsSlide, trackSlide } = parallaxConfig;
-        const renderer = createRevealRenderer(canvas, image, trailPoints);
+        const renderer = createRevealRenderer(canvas, image, strokePoints);
+        const stroke = new Float32Array(strokePoints * 3);
         if (!renderer) return;
 
         const aspect = image.naturalWidth / image.naturalHeight;
@@ -114,11 +116,12 @@ export const useRevealEffect = (revealSrc: string, settings: Settings) => {
           const ease = prefersCalm()
             ? 1
             : trailEase(trailSpeed[length], deltaMs);
-          advanceTrail(trail, head, ease, tailScale);
+          advanceTrail(trail, head, ease);
+          const strokeLength = shapeStroke(trail, head.radius, stroke, time);
           renderer.draw({
-            trail,
+            stroke,
             time: prefersCalm() ? 0 : time,
-            wobble: head.wobble,
+            wobble: calmWobble(head.wobble, strokeLength, head.radius),
             palette: palettes[palette],
             tilt: invertMatrix(tiltMatrix(gaze.current)),
             wordsShift: slide(wordsSlide),
