@@ -3,15 +3,18 @@ import gsap from 'gsap';
 import { useRef } from 'react';
 import { revealConfig } from './config';
 import { createRevealRenderer } from './createRevealRenderer';
+import { photoSizes, photoSrcSet } from './photoSources';
 import { advanceTrail, gatherTrail, toPhotoPoint, trailEase } from './trail';
 
 gsap.registerPlugin(useGSAP);
 
-const MAX_CANVAS_WIDTH = 1920;
+const MAX_CANVAS_WIDTH = 3840;
+const MAX_PIXEL_RATIO = 2;
 
 const loadImage = async (src: string) => {
   const image = new Image();
-  image.src = src;
+  image.sizes = photoSizes;
+  image.srcset = photoSrcSet(src);
   await image.decode();
   return image;
 };
@@ -50,6 +53,7 @@ export const useRevealEffect = (revealSrc: string) => {
           const { width, height } = canvas.getBoundingClientRect();
           const scale = Math.min(
             window.devicePixelRatio,
+            MAX_PIXEL_RATIO,
             MAX_CANVAS_WIDTH / width,
           );
           renderer.resize(
