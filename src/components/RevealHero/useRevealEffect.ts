@@ -7,9 +7,10 @@ import type { RaceMoment } from '@/components/RaceTrack/raceMoment';
 import type { Settings } from '@/types/settings';
 import { prefersCalm } from '@/utils/prefersCalm';
 import { createBlobMotion } from './blobMotion';
-import { revealConfig } from './config';
+import { headGrowthConfig, revealConfig } from './config';
 import { createRevealRenderer } from './createRevealRenderer';
 import { drawWords } from './drawWords';
+import { headGrowth } from './headGrowth';
 import { Gaze, invertMatrix, parallaxConfig, tiltMatrix } from './parallax';
 import { photoSizes, photoSrcSet } from './photoSources';
 import { calmWobble, shapeStroke } from './stroke';
@@ -76,6 +77,7 @@ export const useRevealEffect = (revealSrc: string, settings: Settings) => {
         });
         const { head, trail } = blob;
         let needsDraw = true;
+        let growth = 1;
 
         const resize = () => {
           const screen = canvas.getBoundingClientRect();
@@ -117,11 +119,15 @@ export const useRevealEffect = (revealSrc: string, settings: Settings) => {
             ? 1
             : trailEase(trailSpeed[length], deltaMs);
           advanceTrail(trail, head, ease);
-          const strokeLength = shapeStroke(trail, head.radius, stroke, time);
+          const wanted = blob.isFollowing() ? headGrowth(head, aspect) : 1;
+          growth +=
+            (wanted - growth) * trailEase(headGrowthConfig.speed, deltaMs);
+          const radius = head.radius * growth;
+          const strokeLength = shapeStroke(trail, radius, stroke, time);
           renderer.draw({
             stroke,
             time: prefersCalm() ? 0 : time,
-            wobble: calmWobble(head.wobble, strokeLength, head.radius),
+            wobble: calmWobble(head.wobble, strokeLength, radius),
             palette: palettes[palette],
             tilt: invertMatrix(tiltMatrix(gaze.current)),
             wordsShift: slide(wordsSlide),

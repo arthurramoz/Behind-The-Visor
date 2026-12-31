@@ -21,3 +21,11 @@ export const blobConfig = {
   heights: { top: 0.2, bottom: 0.55 },
   sway: 0.07,
 };
+
+export const headGrowthConfig = {
+  center: { x: 0.5, y: 0.31 },
+  near: 0.2,
+  far: 0.6,
+  scale: 1.35,
+  speed: 7,
+};

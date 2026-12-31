@@ -5,51 +5,68 @@ import type { Settings } from '@/types/settings';
 export const PHOTO = { width: 160, height: 90 };
 
 export const wanderConfig = {
-  lapSeconds: 4.4,
+  lapSeconds: 5.5,
   center: { x: 80, y: 37 },
   reach: { x: 31, y: 13 },
-  trailSeconds: { short: 0.2, medium: 0.7 },
+  trailReach: { short: 1.2, medium: 3.2 },
   points: 48,
 };
 
 export interface WanderShape {
   radius: number;
-  trailSeconds: number;
+  trailLength: number;
 }
+
+const PATH_STEPS = 360;
+
+const buildPath = () => {
+  const { center, reach } = wanderConfig;
+  let walked = 0;
+  let before = { ...center };
+  return Array.from({ length: PATH_STEPS + 1 }, (_, i) => {
+    const turn = (i / PATH_STEPS) * Math.PI * 2;
+    const x = center.x + reach.x * Math.sin(turn);
+    const y = center.y + reach.y * Math.sin(turn * 2);
+    walked += Math.hypot(x - before.x, y - before.y);
+    before = { x, y };
+    return { x, y, walked };
+  });
+};
+
+const path = buildPath();
+const lapLength = path[PATH_STEPS].walked;
 
 export const wanderShape = ({
   size,
   trail,
-}: Pick<Settings, 'size' | 'trail'>): WanderShape => ({
-  radius: revealConfig.radius[size],
-  trailSeconds: wanderConfig.trailSeconds[trail],
-});
+}: Pick<Settings, 'size' | 'trail'>): WanderShape => {
+  const radius = revealConfig.radius[size] * PHOTO.height;
+  return { radius, trailLength: radius * wanderConfig.trailReach[trail] };
+};
 
-export const wanderPoint = (seconds: number) => {
-  const { lapSeconds, center, reach } = wanderConfig;
-  const turn = (seconds / lapSeconds) * Math.PI * 2;
+const wanderPoint = (distance: number) => {
+  const place = ((distance % lapLength) + lapLength) % lapLength;
+  const next = path.findIndex(({ walked }) => walked > place);
+  const to = path[next];
+  const from = path[next - 1];
+  const part = (place - from.walked) / (to.walked - from.walked);
   return {
-    x: center.x + reach.x * Math.sin(turn),
-    y: center.y + reach.y * Math.sin(turn * 2),
+    x: from.x + (to.x - from.x) * part,
+    y: from.y + (to.y - from.y) * part,
   };
 };
 
 export const wanderStroke = (
   seconds: number,
-  { radius, trailSeconds }: WanderShape,
+  { radius, trailLength }: WanderShape,
 ) => {
+  const head = (seconds / wanderConfig.lapSeconds) * lapLength;
   const last = wanderConfig.points - 1;
-  const path = Array.from({ length: wanderConfig.points }, (_, i) =>
-    wanderPoint(seconds - (i / last) * trailSeconds),
-  );
-  let walked = 0;
-  const distances = path.map(({ x, y }, i) => {
-    const before = path[Math.max(0, i - 1)];
-    walked += Math.hypot(x - before.x, y - before.y) / PHOTO.height;
-    return walked;
+  return Array.from({ length: wanderConfig.points }, (_, i) => {
+    const behind = (i / last) * trailLength;
+    return {
+      ...wanderPoint(head - behind),
+      r: radius * strokeWidth(behind, trailLength, radius),
+    };
   });
-  return path.map((point, i) => ({
-    ...point,
-    r: radius * PHOTO.height * strokeWidth(distances[i], walked, radius),
-  }));
 };
