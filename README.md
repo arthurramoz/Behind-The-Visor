@@ -21,10 +21,10 @@ I built it to practice WebGL, motion and image performance in a real, published 
 
 ## Features
 
-- **Fluid reveal** with an organic edge and a trail, for mouse and touch
+- **Fluid reveal** with a crisp, organic edge and a trail that stretches like a drop of liquid, for mouse and touch
 - **Parallax** that tilts the pilot as the pointer moves, with the helmet locked to the face
 - **A shape that never sits still**: it shrinks away when the pointer rests, then drifts across the screen until the pointer moves again
-- **The real Interlagos circuit behind the pilot**: its asphalt outline is drawn in a loop, braking into the corners and speeding up on the straights while the trail fades. Each palette gives it one color, and another inside the shape
+- **The real Interlagos circuit behind the pilot**: its asphalt outline is drawn in a loop, braking into the corners and speeding up on the straights while the trail fades. It is always a close shade of the color behind it, in every palette and inside the shape
 - **Title that changes color** only where the shape passes over it
 - **Settings as scenes**: the screen pours down in liquid layers and shows one panel per palette. The chosen one grows, pushes the others aside and previews every choice
 - **Rounded buttons** that the same fluid shape fills on hover

@@ -29,7 +29,8 @@ uniform vec3 u_ink;
 uniform float u_aspect;
 uniform float u_time;
 uniform float u_wobble;
-uniform vec3 u_trail[${points}];
+uniform float u_edge;
+uniform vec3 u_stroke[${points}];
 
 float random(vec2 cell) {
   return texture2D(u_noise, (cell + 0.5) / ${NOISE_SIZE}.0).r;
@@ -46,15 +47,38 @@ float noise(vec2 p) {
   );
 }
 
-float smoothUnion(float a, float b, float k) {
-  float h = max(k - abs(a - b), 0.0) / k;
-  return min(a, b) - h * h * k * 0.25;
+vec2 strokeAt(vec2 p) {
+  float nearest = 10.0;
+  float radiusSum = 0.0;
+  float weightSum = 1e-30;
+  for (int i = 0; i < ${points - 1}; i++) {
+    vec3 from = u_stroke[i];
+    vec3 to = u_stroke[i + 1];
+    vec2 path = to.xy - from.xy;
+    vec2 offset = p - from.xy;
+    float size = max(length(path), 1e-5);
+    vec2 direction = path / size;
+    float slope = clamp((from.z - to.z) / size, -0.999, 0.999);
+    float ahead = dot(offset, direction);
+    float aside = abs(offset.x * direction.y - offset.y * direction.x);
+    float lean = aside * slope / sqrt(1.0 - slope * slope);
+    float along = clamp((ahead - lean) / size, 0.0, 1.0);
+    if (abs(from.z - to.z) >= size) along = step(from.z, to.z);
+    float radius = mix(from.z, to.z, along);
+    float outside = length(offset - path * along) - radius;
+    float weight = exp(-40.0 * min(outside, 2.0));
+    nearest = min(nearest, outside);
+    radiusSum += radius * weight;
+    weightSum += weight;
+  }
+  return vec2(nearest, radiusSum / weightSum);
 }
 
 float trackLine(vec2 uv) {
   vec4 line = texture2D(u_track, uv);
   if (line.a < 0.02 || u_race.x <= u_race.y) return 0.0;
-  float at = line.r / line.a;
+  vec2 hand = line.rg / line.a * 2.0 - 1.0;
+  float at = fract(atan(hand.y, hand.x) / 6.2831853);
   float passed = at - step(u_race.x, at);
   float fresh = (passed - u_race.y) / (u_race.x - u_race.y);
   return line.a * step(0.0, fresh) * min(1.0, fresh * ${TRAIL_STRENGTH});
@@ -63,19 +87,13 @@ float trackLine(vec2 uv) {
 void main() {
   vec2 frameUv = (v_uv - u_photo.xy) / u_photo.zw;
   vec2 p = vec2(frameUv.x * u_aspect, frameUv.y);
-  float headRadius = u_trail[0].z;
-  float blend = min(0.05, headRadius * 0.65);
-  float distanceToBlob = 10.0;
-  for (int i = 0; i < ${points}; i++) {
-    vec3 point = u_trail[i];
-    if (point.z > 0.0) {
-      distanceToBlob = smoothUnion(distanceToBlob, length(p - point.xy) - point.z, blend);
-    }
-  }
+  vec2 nearest = strokeAt(p);
+  float headRadius = u_stroke[0].z;
+  float fullness = nearest.y / max(headRadius, 1e-6);
   float wave = noise(p * 5.0 + u_time * 0.35) + 0.5 * noise(p * 11.0 - u_time * 0.5) - 0.75;
-  distanceToBlob += wave * u_wobble * smoothstep(0.0, 0.12, headRadius);
-  float mask = 1.0 - smoothstep(-0.003, 0.003, distanceToBlob);
-  mask *= min(1.0, headRadius / 0.004);
+  float bend = wave * u_wobble * fullness * smoothstep(0.0, 0.12, headRadius);
+  float mask = 1.0 - smoothstep(-u_edge, u_edge, nearest.x + bend);
+  mask *= min(1.0, headRadius / (u_edge * 2.0));
 
   vec3 tilted = u_tilt * vec3(p - u_pivot, 1.0);
   vec2 onPhoto = tilted.xy / tilted.z + u_pivot;
