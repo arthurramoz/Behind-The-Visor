@@ -1,0 +1,182 @@
+import { useGSAP } from '@gsap/react';
+import gsap from 'gsap';
+import { useRef } from 'react';
+import { revealConfig } from './config';
+import { createRevealRenderer } from './createRevealRenderer';
+import { advanceTrail, gatherTrail, toPhotoPoint, trailEase } from './trail';
+
+gsap.registerPlugin(useGSAP);
+
+const MAX_CANVAS_WIDTH = 1920;
+
+const loadImage = async (src: string) => {
+  const image = new Image();
+  image.src = src;
+  await image.decode();
+  return image;
+};
+
+/** Liga o mouse e o toque ao canvas, que tem o mesmo tamanho e a mesma posição da foto. */
+export const useRevealEffect = (revealSrc: string) => {
+  const stageRef = useRef<HTMLElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useGSAP(
+    () => {
+      const stage = stageRef.current;
+      const canvas = canvasRef.current;
+      if (!stage || !canvas) return;
+
+      let cancelled = false;
+      let stop: (() => void) | undefined;
+
+      const start = (image: HTMLImageElement) => {
+        const { trailPoints, radius, trailSpeed, tailScale, followDuration } =
+          revealConfig;
+        const renderer = createRevealRenderer(canvas, image, trailPoints);
+        if (!renderer) return;
+
+        const calm = window.matchMedia(
+          '(prefers-reduced-motion: reduce)',
+        ).matches;
+        const aspect = image.naturalWidth / image.naturalHeight;
+        const head = { x: aspect * 0.28, y: 0.3, radius: 0 };
+        const trail = new Float32Array(trailPoints * 3);
+        let needsDraw = true;
+
+        gatherTrail(trail, head);
+
+        const resize = () => {
+          const { width, height } = canvas.getBoundingClientRect();
+          const scale = Math.min(
+            window.devicePixelRatio,
+            MAX_CANVAS_WIDTH / width,
+          );
+          renderer.resize(
+            Math.round(width * scale),
+            Math.round(height * scale),
+          );
+          needsDraw = true;
+        };
+        const observer = new ResizeObserver(resize);
+        observer.observe(canvas);
+
+        const render = (time: number, deltaMs: number) => {
+          if (head.radius < 0.001 && !needsDraw) return;
+          const ease = calm ? 1 : trailEase(trailSpeed, deltaMs);
+          advanceTrail(trail, head, ease, tailScale);
+          renderer.draw({
+            trail,
+            time: calm ? 0 : time,
+            wobble: revealConfig.wobble,
+          });
+          needsDraw = head.radius >= 0.001;
+        };
+        gsap.ticker.add(render);
+
+        // Demonstração: a mancha atravessa o rosto uma vez, até a pessoa mexer o mouse.
+        const intro = gsap.timeline({ paused: calm, delay: 0.6 });
+        intro
+          .to(head, { radius, duration: 0.7, ease: 'power2.out' })
+          .to(
+            head,
+            { x: aspect * 0.56, y: 0.26, duration: 1.8, ease: 'sine.inOut' },
+            0,
+          )
+          .to(head, {
+            x: aspect * 0.5,
+            y: 0.4,
+            duration: 1.2,
+            ease: 'sine.inOut',
+          })
+          .to(head, { radius: 0, duration: 0.8, ease: 'power2.in' }, '>0.4');
+
+        let visible = false;
+        const follow = (clientX: number, clientY: number) => {
+          intro.kill();
+          const { x, y } = toPhotoPoint(
+            clientX,
+            clientY,
+            canvas.getBoundingClientRect(),
+          );
+          if (!visible) {
+            visible = true;
+            if (head.radius < 0.01) {
+              gsap.killTweensOf(head);
+              head.x = x;
+              head.y = y;
+              gatherTrail(trail, head);
+            }
+            gsap.to(head, {
+              radius,
+              duration: calm ? 0 : 0.5,
+              ease: 'power2.out',
+            });
+          }
+          gsap.to(head, {
+            x,
+            y,
+            duration: calm ? 0 : followDuration,
+            ease: 'power3.out',
+            overwrite: 'auto',
+          });
+        };
+        const hide = () => {
+          if (!visible) return;
+          visible = false;
+          gsap.to(head, {
+            radius: 0,
+            duration: calm ? 0 : 0.6,
+            ease: 'power2.inOut',
+            overwrite: 'auto',
+          });
+        };
+
+        const onMouse = (event: PointerEvent) => {
+          if (event.pointerType !== 'touch') {
+            follow(event.clientX, event.clientY);
+          }
+        };
+        const onLeave = (event: PointerEvent) => {
+          if (event.pointerType !== 'touch') hide();
+        };
+        const onTouch = (event: TouchEvent) => {
+          follow(event.touches[0].clientX, event.touches[0].clientY);
+        };
+        const events = new AbortController();
+        const passive = { passive: true, signal: events.signal };
+        stage.addEventListener('pointermove', onMouse, passive);
+        stage.addEventListener('pointerleave', onLeave, passive);
+        stage.addEventListener('touchstart', onTouch, passive);
+        stage.addEventListener('touchmove', onTouch, passive);
+        stage.addEventListener('touchend', hide, passive);
+        stage.addEventListener('touchcancel', hide, passive);
+
+        stop = () => {
+          events.abort();
+          observer.disconnect();
+          gsap.ticker.remove(render);
+          intro.kill();
+          gsap.killTweensOf(head);
+          renderer.destroy();
+        };
+      };
+
+      loadImage(revealSrc)
+        .then(image => {
+          if (!cancelled) start(image);
+        })
+        .catch((error: unknown) =>
+          console.error('Não foi possível carregar a segunda foto.', error),
+        );
+
+      return () => {
+        cancelled = true;
+        stop?.();
+      };
+    },
+    { dependencies: [revealSrc] },
+  );
+
+  return { stageRef, canvasRef };
+};
