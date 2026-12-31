@@ -1,5 +1,10 @@
 export const theme = {
   colors: {
+    // Identidade Behind the Visor
+    sky: '#8FC6EB', // fundo do piloto
+    signal: '#FF5A26', // laranja de aviação, fundo do capacete
+    navy: '#12203A', // azul do uniforme, para textos e logo
+
     // Brand / Cores Principais (Genéricas e Customizáveis)
     primary: '#FA6A10',
     primaryLight: '#FB8840',
@@ -16,8 +21,6 @@ export const theme = {
     background: '#FFFFFF',
     surface: '#FFFFFF',
     border: '#CECECE',
-    // Mesmo tom do topo das fotos da abertura, para o fundo continuar sem emenda.
-    photoBackdrop: '#F7F7F7',
     input: '#6D6D6D',
     placeholder: '#9D9D9E',
 
@@ -46,6 +49,9 @@ export const theme = {
     textblack: '#0B0B0C',
     inputSearch: '#747373',
     placeholderSearch: '#A2A2A2',
+  },
+  fonts: {
+    display: "var(--font-display), 'Arial Narrow', sans-serif",
   },
 } as const;
 

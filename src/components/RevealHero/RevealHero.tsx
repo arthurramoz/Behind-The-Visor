@@ -1,10 +1,12 @@
 'use client';
 
 import { photoLoader, photoSizes } from './photoSources';
-import { Photo, RevealCanvas, Stage } from './styles';
+import { Photo, RevealCanvas, Stage, Title } from './styles';
 import { useRevealEffect } from './useRevealEffect';
 
 interface RevealHeroProps {
+  /** Nome atrás do piloto: esquerda, meio (escondido pela cabeça) e direita. */
+  title: [string, string, string];
   /** Foto que aparece primeiro, sem a largura e a extensão: /images/rosto. */
   baseSrc: string;
   /** Foto revelada pela mancha. Precisa ter o mesmo enquadramento da primeira. */
@@ -12,12 +14,19 @@ interface RevealHeroProps {
   alt: string;
 }
 
-const RevealHero = ({ baseSrc, revealSrc, alt }: RevealHeroProps) => {
-  const { stageRef, canvasRef } = useRevealEffect(revealSrc);
+const RevealHero = ({ title, baseSrc, revealSrc, alt }: RevealHeroProps) => {
+  const { stageRef, photoRef, wordsRef, canvasRef } =
+    useRevealEffect(revealSrc);
 
   return (
     <Stage ref={stageRef}>
+      <Title ref={wordsRef} aria-label={title.join(' ')}>
+        {title.map(word => (
+          <span key={word}>{word}</span>
+        ))}
+      </Title>
       <Photo
+        ref={photoRef}
         src={baseSrc}
         alt={alt}
         width={3840}

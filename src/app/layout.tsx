@@ -1,11 +1,37 @@
 import Providers from '@/components/Providers/Providers';
-import type { Metadata } from 'next';
+import { theme } from '@/styles/theme';
+import { siteUrl } from '@/utils/siteUrl';
+import type { Metadata, Viewport } from 'next';
+import { Saira_Condensed } from 'next/font/google';
+
+const display = Saira_Condensed({
+  weight: '900',
+  subsets: ['latin'],
+  variable: '--font-display',
+});
+
+const title = 'Behind the Visor';
+const description = 'Passe o mouse ou o dedo e veja o capacete do piloto.';
 
 export const metadata: Metadata = {
-  title: 'Site Imersivo',
-  description:
-    'Abertura interativa: passe o mouse ou o dedo para revelar o capacete.',
+  metadataBase: new URL(siteUrl),
+  title,
+  description,
+  icons: {
+    icon: [{ url: '/brand/icon.svg', type: 'image/svg+xml' }],
+    apple: '/brand/apple-icon.png',
+  },
+  openGraph: {
+    title,
+    description,
+    type: 'website',
+    locale: 'pt_BR',
+    images: [{ url: '/brand/share.jpg', width: 1200, height: 630, alt: title }],
+  },
+  twitter: { card: 'summary_large_image' },
 };
+
+export const viewport: Viewport = { themeColor: theme.colors.sky };
 
 const RootLayout = ({
   children,
@@ -13,7 +39,7 @@ const RootLayout = ({
   children: React.ReactNode;
 }>) => {
   return (
-    <html lang="pt-BR">
+    <html lang="pt-BR" className={display.variable}>
       <body>
         <Providers>{children}</Providers>
       </body>
