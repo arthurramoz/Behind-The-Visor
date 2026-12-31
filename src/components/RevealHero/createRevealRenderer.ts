@@ -1,5 +1,5 @@
 import { buildFragmentShader, vertexShader } from './shaders';
-import { trailBounds } from './trail';
+import { PhotoBox, trailBounds } from './trail';
 
 export interface RevealFrame {
   /** x, y e raio de cada ponto, em sequência. */
@@ -8,8 +8,16 @@ export interface RevealFrame {
   wobble: number;
 }
 
+export interface RevealPalette {
+  /** Cor atrás da segunda foto, em hexadecimal. */
+  background: string;
+  /** Cor do nome dentro da mancha, em hexadecimal. */
+  ink: string;
+}
+
 export interface RevealRenderer {
-  resize: (width: number, height: number) => void;
+  /** O canvas cobre a tela; a foto ocupa só uma parte. Medidas em pixels do canvas. */
+  setView: (words: HTMLCanvasElement, photo: PhotoBox) => void;
   draw: (frame: RevealFrame) => void;
   destroy: () => void;
 }
@@ -24,11 +32,34 @@ const compile = (gl: WebGLRenderingContext, type: number, source: string) => {
   return null;
 };
 
+const toRgb = (hex: string) =>
+  [1, 3, 5].map(at => parseInt(hex.slice(at, at + 2), 16) / 255);
+
+const createTexture = (gl: WebGLRenderingContext, unit: number) => {
+  const texture = gl.createTexture();
+  gl.activeTexture(gl.TEXTURE0 + unit);
+  gl.bindTexture(gl.TEXTURE_2D, texture);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  return texture;
+};
+
+const uploadTexture = (
+  gl: WebGLRenderingContext,
+  unit: number,
+  source: TexImageSource,
+) => {
+  gl.activeTexture(gl.TEXTURE0 + unit);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
+};
+
 /** Devolve null quando o navegador não tem WebGL: a tela fica só com a primeira foto. */
 export const createRevealRenderer = (
   canvas: HTMLCanvasElement,
   image: HTMLImageElement,
   points: number,
+  palette: RevealPalette,
 ): RevealRenderer | null => {
   const gl = canvas.getContext('webgl', {
     alpha: true,
@@ -57,12 +88,10 @@ export const createRevealRenderer = (
   gl.enableVertexAttribArray(position);
   gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
 
-  const texture = gl.createTexture();
-  gl.bindTexture(gl.TEXTURE_2D, texture);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, image);
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+  const photoTexture = createTexture(gl, 0);
+  const wordsTexture = createTexture(gl, 1);
+  uploadTexture(gl, 0, image);
 
   const uniform = (name: string) => gl.getUniformLocation(program, name);
   const trail = uniform('u_trail');
@@ -70,21 +99,38 @@ export const createRevealRenderer = (
   const wobble = uniform('u_wobble');
   gl.uniform1f(uniform('u_aspect'), image.naturalWidth / image.naturalHeight);
 
+  gl.uniform1i(uniform('u_image'), 0);
+  gl.uniform1i(uniform('u_words'), 1);
+  gl.uniform3fv(uniform('u_background'), toRgb(palette.background));
+  gl.uniform3fv(uniform('u_ink'), toRgb(palette.ink));
+  const photoArea = uniform('u_photo');
+  let photo: PhotoBox = { left: 0, top: 0, width: 1, height: 1 };
+
   return {
-    resize: (width, height) => {
+    setView: (words, photoBox) => {
+      const { width, height } = words;
+      photo = photoBox;
       canvas.width = width;
       canvas.height = height;
       gl.viewport(0, 0, width, height);
+      gl.uniform4f(
+        photoArea,
+        photo.left / width,
+        photo.top / height,
+        photo.width / width,
+        photo.height / height,
+      );
+      uploadTexture(gl, 1, words);
     },
     draw: frame => {
-      const scale = canvas.height;
+      const scale = photo.height;
       const area = trailBounds(frame.trail, frame.wobble + 0.03);
       gl.disable(gl.SCISSOR_TEST);
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.enable(gl.SCISSOR_TEST);
       gl.scissor(
-        Math.floor(area.left * scale),
-        Math.floor((1 - area.bottom) * scale),
+        Math.floor(photo.left + area.left * scale),
+        Math.floor(canvas.height - photo.top - area.bottom * scale),
         Math.ceil((area.right - area.left) * scale) + 1,
         Math.ceil((area.bottom - area.top) * scale) + 1,
       );
@@ -94,7 +140,8 @@ export const createRevealRenderer = (
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     },
     destroy: () => {
-      gl.deleteTexture(texture);
+      gl.deleteTexture(photoTexture);
+      gl.deleteTexture(wordsTexture);
       gl.deleteBuffer(buffer);
       gl.deleteProgram(program);
       gl.deleteShader(vertex);

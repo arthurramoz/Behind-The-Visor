@@ -6,11 +6,15 @@ void main() {
   gl_Position = vec4(a_position, 0.0, 1.0);
 }`;
 
-/** Une os círculos do rastro em uma mancha só e mostra a segunda foto dentro dela. */
+/** Une os círculos do rastro em uma mancha só. Dentro dela: cor de fundo, nome e a segunda foto. */
 export const buildFragmentShader = (points: number) => `
 precision highp float;
 varying vec2 v_uv;
 uniform sampler2D u_image;
+uniform sampler2D u_words;
+uniform vec4 u_photo;
+uniform vec3 u_background;
+uniform vec3 u_ink;
 uniform float u_aspect;
 uniform float u_time;
 uniform float u_wobble;
@@ -39,7 +43,8 @@ float smoothUnion(float a, float b, float k) {
 }
 
 void main() {
-  vec2 p = vec2(v_uv.x * u_aspect, v_uv.y);
+  vec2 photoUv = (v_uv - u_photo.xy) / u_photo.zw;
+  vec2 p = vec2(photoUv.x * u_aspect, photoUv.y);
   float distanceToBlob = 10.0;
   for (int i = 0; i < ${points}; i++) {
     vec3 point = u_trail[i];
@@ -50,5 +55,9 @@ void main() {
   float wave = noise(p * 5.0 + u_time * 0.35) + 0.5 * noise(p * 11.0 - u_time * 0.5) - 0.75;
   distanceToBlob += wave * u_wobble * smoothstep(0.0, 0.12, u_trail[0].z);
   float mask = 1.0 - smoothstep(-0.003, 0.003, distanceToBlob);
-  gl_FragColor = vec4(texture2D(u_image, v_uv).rgb * mask, mask);
+
+  vec2 inside = step(vec2(0.0), photoUv) * step(photoUv, vec2(1.0));
+  vec4 figure = texture2D(u_image, photoUv) * inside.x * inside.y;
+  vec3 scene = mix(u_background, u_ink, texture2D(u_words, v_uv).a);
+  gl_FragColor = vec4(figure.rgb + scene * (1.0 - figure.a), 1.0) * mask;
 }`;

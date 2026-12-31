@@ -1,8 +1,10 @@
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
 import { useRef } from 'react';
+import { useTheme } from 'styled-components';
 import { revealConfig } from './config';
 import { createRevealRenderer } from './createRevealRenderer';
+import { drawWords } from './drawWords';
 import { photoSizes, photoSrcSet } from './photoSources';
 import { advanceTrail, gatherTrail, toPhotoPoint, trailEase } from './trail';
 
@@ -19,16 +21,21 @@ const loadImage = async (src: string) => {
   return image;
 };
 
-/** Liga o mouse e o toque ao canvas, que tem o mesmo tamanho e a mesma posição da foto. */
+/** Liga o mouse e o toque ao canvas, que cobre a tela inteira por cima da foto. */
 export const useRevealEffect = (revealSrc: string) => {
   const stageRef = useRef<HTMLElement>(null);
+  const photoRef = useRef<HTMLImageElement>(null);
+  const wordsRef = useRef<HTMLHeadingElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const { colors } = useTheme();
 
   useGSAP(
     () => {
       const stage = stageRef.current;
       const canvas = canvasRef.current;
-      if (!stage || !canvas) return;
+      const photo = photoRef.current;
+      const words = wordsRef.current;
+      if (!stage || !canvas || !photo || !words) return;
 
       let cancelled = false;
       let stop: (() => void) | undefined;
@@ -36,7 +43,10 @@ export const useRevealEffect = (revealSrc: string) => {
       const start = (image: HTMLImageElement) => {
         const { trailPoints, radius, trailSpeed, tailScale, followDuration } =
           revealConfig;
-        const renderer = createRevealRenderer(canvas, image, trailPoints);
+        const renderer = createRevealRenderer(canvas, image, trailPoints, {
+          background: colors.signal,
+          ink: colors.white,
+        });
         if (!renderer) return;
 
         const calm = window.matchMedia(
@@ -50,20 +60,26 @@ export const useRevealEffect = (revealSrc: string) => {
         gatherTrail(trail, head);
 
         const resize = () => {
-          const { width, height } = canvas.getBoundingClientRect();
+          const screen = canvas.getBoundingClientRect();
+          const photoBox = photo.getBoundingClientRect();
           const scale = Math.min(
             window.devicePixelRatio,
             MAX_PIXEL_RATIO,
-            MAX_CANVAS_WIDTH / width,
+            MAX_CANVAS_WIDTH / screen.width,
           );
-          renderer.resize(
-            Math.round(width * scale),
-            Math.round(height * scale),
-          );
+          renderer.setView(drawWords(words, screen, scale), {
+            left: (photoBox.left - screen.left) * scale,
+            top: (photoBox.top - screen.top) * scale,
+            width: photoBox.width * scale,
+            height: photoBox.height * scale,
+          });
           needsDraw = true;
         };
         const observer = new ResizeObserver(resize);
         observer.observe(canvas);
+        document.fonts.ready.then(() => {
+          if (!cancelled) resize();
+        });
 
         const render = (time: number, deltaMs: number) => {
           if (head.radius < 0.001 && !needsDraw) return;
@@ -101,7 +117,7 @@ export const useRevealEffect = (revealSrc: string) => {
           const { x, y } = toPhotoPoint(
             clientX,
             clientY,
-            canvas.getBoundingClientRect(),
+            photo.getBoundingClientRect(),
           );
           if (!visible) {
             visible = true;
@@ -182,5 +198,5 @@ export const useRevealEffect = (revealSrc: string) => {
     { dependencies: [revealSrc] },
   );
 
-  return { stageRef, canvasRef };
+  return { stageRef, photoRef, wordsRef, canvasRef };
 };

@@ -18,10 +18,18 @@ describe('RevealHero', () => {
 
     render(
       <ThemeProvider theme={theme}>
-        <RevealHero baseSrc="/a.webp" revealSrc="/b.webp" alt="Piloto" />
+        <RevealHero
+          title={['Behind', 'the', 'Visor']}
+          baseSrc="/a.webp"
+          revealSrc="/b.webp"
+          alt="Piloto"
+        />
       </ThemeProvider>,
     );
 
     expect(screen.getByAltText('Piloto')).toBeTruthy();
+    expect(
+      screen.getByRole('heading', { name: 'Behind the Visor' }),
+    ).toBeTruthy();
   });
 });
