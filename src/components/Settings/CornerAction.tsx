@@ -1,14 +1,14 @@
 import { ButtonHTMLAttributes, forwardRef } from 'react';
 import { useTheme } from 'styled-components';
-import Visor from '@/components/Visor/Visor';
+import FluidButton from '@/components/FluidButton/FluidButton';
 import { useSettings } from '@/hooks/useSettings';
 import { CornerButton } from './styles';
 
-interface CornerVisorProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+interface CornerActionProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   light?: boolean;
 }
 
-const CornerVisor = forwardRef<HTMLButtonElement, CornerVisorProps>(
+const CornerAction = forwardRef<HTMLButtonElement, CornerActionProps>(
   ({ light = false, children, ...props }, ref) => {
     const { colors, palettes } = useTheme();
     const { settings } = useSettings();
@@ -18,7 +18,7 @@ const CornerVisor = forwardRef<HTMLButtonElement, CornerVisorProps>(
 
     return (
       <CornerButton ref={ref} type="button" $ring={signal} {...props}>
-        <Visor
+        <FluidButton
           colors={{
             base,
             ink: contrast,
@@ -29,11 +29,11 @@ const CornerVisor = forwardRef<HTMLButtonElement, CornerVisorProps>(
           }}
         >
           {children}
-        </Visor>
+        </FluidButton>
       </CornerButton>
     );
   },
 );
-CornerVisor.displayName = 'CornerVisor';
+CornerAction.displayName = 'CornerAction';
 
-export default CornerVisor;
+export default CornerAction;

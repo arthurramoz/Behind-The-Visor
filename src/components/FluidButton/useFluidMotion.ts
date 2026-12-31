@@ -9,7 +9,7 @@ gsap.registerPlugin(useGSAP);
 const HOVER_REACH = 0.85;
 const elastic = 'elastic.out(1.1, 0.35)';
 
-export const useVisorMotion = (filled: boolean) => {
+export const useFluidMotion = (filled: boolean) => {
   const rootRef = useRef<HTMLSpanElement>(null);
   const bodyRef = useRef<HTMLSpanElement>(null);
   const fillRef = useRef<HTMLSpanElement>(null);

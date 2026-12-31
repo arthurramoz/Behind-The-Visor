@@ -23,7 +23,7 @@ I built it to practice WebGL, motion and image performance in a real, published 
 - **Fluid reveal** with an organic edge and a trail, for mouse and touch
 - **Title that changes color** only where the shape passes over it
 - **Settings screen** that pours down in three liquid layers and previews each choice
-- **Visor-shaped buttons** that the same fluid shape fills on hover and on selection
+- **Rounded buttons** that the same fluid shape fills on hover and on selection
 - **Three palettes**, three reveal sizes and three trail lengths, saved in the browser
 - **Responsive layout** for phones, tablets and wide screens
 
@@ -95,7 +95,7 @@ src/
 │   ├── Logo/        Brand
 │   ├── RevealHero/  WebGL renderer, shaders, trail and pointer events
 │   ├── Settings/    Settings screen, live preview and its motion
-│   └── Visor/       Visor-shaped button with the fluid fill
+│   └── FluidButton/ Rounded button with the fluid fill
 ├── hooks/         Settings state
 ├── services/      Saves and validates the settings
 ├── styles/        Theme and global styles

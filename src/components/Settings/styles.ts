@@ -1,5 +1,5 @@
 import styled, { css } from 'styled-components';
-import { Face, Fill, VisorRoot } from '@/components/Visor/styles';
+import { Face, Fill, FluidRoot } from '@/components/FluidButton/styles';
 
 export const PageClip = styled.div`
   overflow: clip;
@@ -26,7 +26,7 @@ export const CornerButton = styled.button<{ $ring: string }>`
     }
   }
 
-  &:focus-visible ${VisorRoot} {
+  &:focus-visible ${FluidRoot} {
     --ring: ${({ $ring }) => $ring};
   }
 `;
@@ -121,14 +121,15 @@ export const Form = styled.div`
 `;
 
 export const Heading = styled.h2`
-  font-family: ${({ theme }) => theme.fonts.stencil};
-  font-size: clamp(2.5rem, 6.9vw, 6.75rem);
-  font-weight: 400;
-  line-height: 1.1;
+  font-family: ${({ theme }) => theme.fonts.modern};
+  font-size: clamp(2.5rem, 6.7vw, 6.5rem);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.15;
   white-space: nowrap;
 
   @media (max-width: ${({ theme }) => theme.breakpoints.phone}) {
-    font-size: 13.2vw;
+    font-size: 13.4vw;
   }
 `;
 
@@ -148,8 +149,9 @@ export const Group = styled.fieldset`
 
 export const Legend = styled.legend<{ $color: string }>`
   margin-bottom: 0.6rem;
-  font-family: ${({ theme }) => theme.fonts.stencil};
-  font-size: 1.375rem;
+  font-family: ${({ theme }) => theme.fonts.modern};
+  font-size: 1.25rem;
+  font-weight: 600;
   line-height: 1.2;
   color: ${({ $color }) => $color};
   transition: color 0.35s ease-out;
@@ -169,8 +171,9 @@ export const Choices = styled.div`
 export const Choice = styled.label`
   position: relative;
   cursor: pointer;
-  font-family: ${({ theme }) => theme.fonts.stencil};
-  font-size: clamp(1.375rem, 1.9vw, 1.75rem);
+  font-family: ${({ theme }) => theme.fonts.modern};
+  font-size: clamp(1.25rem, 1.65vw, 1.5rem);
+  font-weight: 600;
   line-height: 1;
 
   input {
@@ -180,8 +183,8 @@ export const Choice = styled.label`
     cursor: pointer;
   }
 
-  ${VisorRoot} {
-    --visor-height: clamp(3.25rem, 7.4svh, 4.5rem);
+  ${FluidRoot} {
+    --button-height: clamp(3.25rem, 7.4svh, 4.5rem);
   }
 
   ${Face}, ${Fill} {
@@ -190,10 +193,11 @@ export const Choice = styled.label`
 
   @media (max-width: ${({ theme }) => theme.breakpoints.tablet}) {
     flex: 1 1 auto;
-    font-size: 1.25rem;
+    font-size: 1.1875rem;
 
-    ${VisorRoot} {
-      --visor-height: 4.5rem;
+    ${FluidRoot} {
+      --button-height: 4.5rem;
+      --radius: 1.75rem;
     }
 
     ${Face}, ${Fill} {
@@ -203,7 +207,7 @@ export const Choice = styled.label`
     }
   }
 
-  input:focus-visible + ${VisorRoot} {
+  input:focus-visible + ${FluidRoot} {
     --ring: ${({ theme }) => theme.colors.white};
   }
 `;
@@ -216,5 +220,7 @@ export const Glyph = styled.svg<{ $width: number }>`
 `;
 
 export const Note = styled.p`
-  font-size: 1rem;
+  font-family: ${({ theme }) => theme.fonts.modern};
+  font-size: 1.0625rem;
+  font-weight: 500;
 `;

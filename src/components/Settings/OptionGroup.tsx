@@ -1,5 +1,5 @@
 import { useTheme } from 'styled-components';
-import Visor from '@/components/Visor/Visor';
+import FluidButton from '@/components/FluidButton/FluidButton';
 import { useSettings } from '@/hooks/useSettings';
 import type { SettingName, Settings } from '@/types/settings';
 import { settingsOptions } from '@/utils/settingsOptions';
@@ -20,7 +20,7 @@ const OptionGroup = ({ name }: { name: SettingName }) => {
   const { label, choices } = settingsOptions[name];
   const current = palettes[settings.palette];
 
-  const visorColors = (value: string) => {
+  const buttonColors = (value: string) => {
     const palette =
       name === 'palette' ? palettes[value as Settings['palette']] : current;
     const fill = { fill: palette.signal, fillInk: palette.ink };
@@ -56,14 +56,14 @@ const OptionGroup = ({ name }: { name: SettingName }) => {
               checked={settings[name] === choice.value}
               onChange={() => changeSetting(name, choice.value)}
             />
-            <Visor
+            <FluidButton
               filled={settings[name] === choice.value}
-              colors={visorColors(choice.value)}
+              colors={buttonColors(choice.value)}
               filledGlyph={<CheckGlyph />}
               glyph={choiceGlyph(name, choice.value)}
             >
               {choice.label}
-            </Visor>
+            </FluidButton>
           </Choice>
         ))}
       </Choices>
